@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 class UpdateBranchRequest extends FormRequest
 {
     protected ?Country $country = null;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -23,22 +24,21 @@ class UpdateBranchRequest extends FormRequest
     {
         $companyId = $this->input('company_id');
 
-        if (!$companyId) {
+        if (! $companyId) {
             throw ValidationException::withMessages([
-                                                        'company_id' => 'Необходимо указать компанию.',
-                                                    ]);
+                'company_id' => 'Необходимо указать компанию.',
+            ]);
         }
 
         $this->country = PhoneContextService::getCountryByCompanyId($companyId);
 
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'company_id' => 'Страна у указанной компании не найдена.',
-                                                    ]);
+                'company_id' => 'Страна у указанной компании не найдена.',
+            ]);
         }
 
     }
-
 
     /**
      * Get the validation rules that apply to the request.
@@ -54,7 +54,7 @@ class UpdateBranchRequest extends FormRequest
             'avatar' => 'nullable|string',
             'status' => 'boolean',
             'company_id' => 'required|exists:companies,id',
-            'phone'=>PhoneContextService::rulesForCountry($this->country),
+            'phone' => PhoneContextService::rulesForCountry($this->country),
         ];
     }
 

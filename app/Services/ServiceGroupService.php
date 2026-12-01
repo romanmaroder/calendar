@@ -8,9 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ServiceGroupService
 {
-    public function __construct(private ServiceGroupRepositoryInterface $groupRepo)
-    {
-    }
+    public function __construct(private ServiceGroupRepositoryInterface $groupRepo) {}
 
     public function list(): Collection
     {

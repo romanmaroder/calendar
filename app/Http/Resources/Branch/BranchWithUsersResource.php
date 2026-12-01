@@ -19,20 +19,21 @@ class BranchWithUsersResource extends JsonResource
     {
         $response = [
             'id' => $this->id,
-            'name' => $this->when(!empty($this->name), fn() => $this->name),
-            'phone' => $this->when(!empty($this->phone), fn() => $this->phone),
-            'description' => $this->when(!empty($this->description), fn() => $this->description),
-            'contact' => $this->when(!empty($this->contact), fn() => $this->contact),
-            'avatar' => $this->when(!empty($this->avatar), fn() => $this->avatar),
-            'status' => $this->when(!empty($this->status), fn() => $this->status),
+            'name' => $this->when(! empty($this->name), fn () => $this->name),
+            'phone' => $this->when(! empty($this->phone), fn () => $this->phone),
+            'description' => $this->when(! empty($this->description), fn () => $this->description),
+            'contact' => $this->when(! empty($this->contact), fn () => $this->contact),
+            'avatar' => $this->when(! empty($this->avatar), fn () => $this->avatar),
+            'status' => $this->when(! empty($this->status), fn () => $this->status),
             'created_at' => $this->created_at?->format('Y-m-d'),
-            'users_count' => $this->when($this->users_count > 0, fn() => $this->users_count),
+            'users_count' => $this->when($this->users_count > 0, fn () => $this->users_count),
         ];
 
         // Добавляем users только если загружены
-        if ($this->relationLoaded('users' )) {
+        if ($this->relationLoaded('users')) {
             $response['users'] = UserMinResource::collection($this->users)->resolve();
         }
+
         return $response;
     }
 }

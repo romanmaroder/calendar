@@ -9,9 +9,9 @@ class MiddleName
     public function handle(Builder $builder, \Closure $next)
     {
         if (request('middleName')) {
-            $builder->where('middleName', 'like', '%' . request('middleName') . '%');
+            $builder->where('middleName', 'like', '%'.request('middleName').'%');
         }
+
         return $next($builder);
     }
-
 }

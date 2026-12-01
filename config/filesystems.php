@@ -41,7 +41,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            //'url' => env('APP_URL').'/storage',
+            // 'url' => env('APP_URL').'/storage',
             'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -60,47 +60,47 @@ return [
             'throw' => false,
             'report' => false,
         ],
-//        composer require league/flysystem-ftp "^3.0"
-//        'ftp' => [
-//            'driver' => 'ftp',
-//            'host' => env('FTP_HOST'),
-//            'username' => env('FTP_USERNAME'),
-//            'password' => env('FTP_PASSWORD'),
-//
-//            // Optional FTP Settings...
-//            // 'port' => env('FTP_PORT', 21),
-//            // 'root' => env('FTP_ROOT'),
-//            // 'passive' => true,
-//            // 'ssl' => true,
-//            // 'timeout' => 30,
-//        ],
+        //        composer require league/flysystem-ftp "^3.0"
+        //        'ftp' => [
+        //            'driver' => 'ftp',
+        //            'host' => env('FTP_HOST'),
+        //            'username' => env('FTP_USERNAME'),
+        //            'password' => env('FTP_PASSWORD'),
+        //
+        //            // Optional FTP Settings...
+        //            // 'port' => env('FTP_PORT', 21),
+        //            // 'root' => env('FTP_ROOT'),
+        //            // 'passive' => true,
+        //            // 'ssl' => true,
+        //            // 'timeout' => 30,
+        //        ],
 
-//        composer require league/flysystem-sftp-v3 "^3.0"
-//        'sftp' => [
-//            'driver' => 'sftp',
-//            'host' => env('SFTP_HOST'),
-//
-//            // Settings for basic authentication...
-//            'username' => env('SFTP_USERNAME'),
-//            'password' => env('SFTP_PASSWORD'),
-//
-//            // Settings for SSH key based authentication with encryption password...
-//            'privateKey' => env('SFTP_PRIVATE_KEY'),
-//            'passphrase' => env('SFTP_PASSPHRASE'),
-//
-//            // Settings for file / directory permissions...
-//            'visibility' => 'private', // `private` = 0600, `public` = 0644
-//            'directory_visibility' => 'private', // `private` = 0700, `public` = 0755
-//
-//            // Optional SFTP Settings...
-//            // 'hostFingerprint' => env('SFTP_HOST_FINGERPRINT'),
-//            // 'maxTries' => 4,
-//            // 'passphrase' => env('SFTP_PASSPHRASE'),
-//            // 'port' => env('SFTP_PORT', 22),
-//            // 'root' => env('SFTP_ROOT', ''),
-//            // 'timeout' => 30,
-//            // 'useAgent' => true,
-//        ],
+        //        composer require league/flysystem-sftp-v3 "^3.0"
+        //        'sftp' => [
+        //            'driver' => 'sftp',
+        //            'host' => env('SFTP_HOST'),
+        //
+        //            // Settings for basic authentication...
+        //            'username' => env('SFTP_USERNAME'),
+        //            'password' => env('SFTP_PASSWORD'),
+        //
+        //            // Settings for SSH key based authentication with encryption password...
+        //            'privateKey' => env('SFTP_PRIVATE_KEY'),
+        //            'passphrase' => env('SFTP_PASSPHRASE'),
+        //
+        //            // Settings for file / directory permissions...
+        //            'visibility' => 'private', // `private` = 0600, `public` = 0644
+        //            'directory_visibility' => 'private', // `private` = 0700, `public` = 0755
+        //
+        //            // Optional SFTP Settings...
+        //            // 'hostFingerprint' => env('SFTP_HOST_FINGERPRINT'),
+        //            // 'maxTries' => 4,
+        //            // 'passphrase' => env('SFTP_PASSPHRASE'),
+        //            // 'port' => env('SFTP_PORT', 22),
+        //            // 'root' => env('SFTP_ROOT', ''),
+        //            // 'timeout' => 30,
+        //            // 'useAgent' => true,
+        //        ],
     ],
 
     /*

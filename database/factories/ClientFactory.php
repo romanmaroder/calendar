@@ -26,6 +26,7 @@ class ClientFactory extends Factory
     public function definition(): array
     {
         $branch = Branch::inRandomOrder()->with('company.country')->first();
+
         return [
             'name' => fake()->firstName(),
             'surname' => fake()->lastName(),
@@ -34,10 +35,10 @@ class ClientFactory extends Factory
             'comment' => fake()->text(20),
             'blacklist' => fake()->boolean(),
             'prepayment' => fake()->boolean(),
-            'discount' => fake()->numberBetween(1,10),
-            'records' => fake()->numberBetween(1,100),
-            'total' => fake()->numberBetween(1,10000),
-            'source'=>fake()->word(),
+            'discount' => fake()->numberBetween(1, 10),
+            'records' => fake()->numberBetween(1, 100),
+            'total' => fake()->numberBetween(1, 10000),
+            'source' => fake()->word(),
             'avatar' => null,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

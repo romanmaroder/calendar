@@ -9,7 +9,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/clients/{client}/availabilities', [ClientController::class, 'getAvailabilitiesForClient'])
         ->name('clients.availabilities');
 
-
     Route::get('/clients/form-meta', [ClientController::class, 'formMeta'])
         ->name('clients.form-meta')
         ->middleware('permission:clients.view');
@@ -37,7 +36,6 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/clients/{id}/force', [ClientController::class, 'forceDelete'])
         ->name('clients.force')
         ->middleware('permission:clients.force-delete');
-
 
     // Bulk force delete
     Route::delete('/clients/{ids}/bulk/force', [ClientController::class, 'bulkForceDelete'])

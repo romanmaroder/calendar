@@ -19,15 +19,15 @@ trait PaginatesEntities
     /**
      * Пагинирует запрос с поиском, сортировкой и поддержкой «показать все».
      *
-     * @param Builder $query            Базовый запрос (уже с with(), where() и т.д.)
-     * @param array   $sortableFields   Белый список полей для сортировки —
-     *                                  защита от инъекции в orderBy
-     * @param array   $searchFields     Поля поиска. Простой столбец — 'name',
-     *                                  связь через точку — 'client.name' (orWhereHas)
-     * @param string  $defaultSortField Поле сортировки по умолчанию
-     * @param string  $defaultSortOrder Порядок по умолчанию: 'asc' или 'desc'
-     * @param int|null $allLimit        Лимит строк при per_page=all —
-     *                                  страховка от гигантского ответа; null — без лимита
+     * @param  Builder  $query  Базовый запрос (уже с with(), where() и т.д.)
+     * @param  array  $sortableFields  Белый список полей для сортировки —
+     *                                 защита от инъекции в orderBy
+     * @param  array  $searchFields  Поля поиска. Простой столбец — 'name',
+     *                               связь через точку — 'client.name' (orWhereHas)
+     * @param  string  $defaultSortField  Поле сортировки по умолчанию
+     * @param  string  $defaultSortOrder  Порядок по умолчанию: 'asc' или 'desc'
+     * @param  int|null  $allLimit  Лимит строк при per_page=all —
+     *                              страховка от гигантского ответа; null — без лимита
      */
     protected function paginateRequest(
         Builder $query,
@@ -95,7 +95,7 @@ trait PaginatesEntities
     {
         $search = request()->input('q');
 
-        if (!is_string($search)) {
+        if (! is_string($search)) {
             return null;
         }
 

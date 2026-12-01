@@ -14,7 +14,7 @@ class UpdateServiceGroupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'       => ['sometimes', 'string', 'max:255'],
+            'name' => ['sometimes', 'string', 'max:255'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ];
     }

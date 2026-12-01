@@ -24,9 +24,7 @@ class ClientController extends Controller
         private readonly ClientService $clientService,
         private readonly ClientArchiveService $archiveService,
         private readonly ClientAvailabilityService $availabilityService,
-    ) {
-
-    }
+    ) {}
 
     /**
      * Список клиентов (с пагинацией и фильтрами из ClientService).
@@ -47,10 +45,10 @@ class ClientController extends Controller
     public function show(Client $client): JsonResponse
     {
         return response()->json([
-                                    'success' => true,
-                                    'data' => new ClientResource($client->load('availabilities')),
-                                    'isDeleted' => $client->trashed(),
-                                ]);
+            'success' => true,
+            'data' => new ClientResource($client->load('availabilities')),
+            'isDeleted' => $client->trashed(),
+        ]);
     }
 
     /**
@@ -59,7 +57,7 @@ class ClientController extends Controller
      */
     public function store(StoreClientRequest $request): JsonResponse
     {
-        if (!$request->user()->can('clients.create')) {
+        if (! $request->user()->can('clients.create')) {
             return $this->forbidden();
         }
 
@@ -70,10 +68,10 @@ class ClientController extends Controller
         $client = Client::create($data);
 
         return response()->json([
-                                    'success' => true,
-                                    'data' => new ClientResource($client),
-                                    'message' => __('toast.has_been_created'),
-                                ], 201);
+            'success' => true,
+            'data' => new ClientResource($client),
+            'message' => __('toast.has_been_created'),
+        ], 201);
     }
 
     /**
@@ -82,16 +80,16 @@ class ClientController extends Controller
      */
     public function update(UpdateClientRequest $request, Client $client): JsonResponse
     {
-        if (!$request->user()->can('clients.edit')) {
+        if (! $request->user()->can('clients.edit')) {
             return $this->forbidden();
         }
 
         $client->update($request->validated());
 
         return response()->json([
-                                    'success' => true,
-                                    'data' => new ClientResource($client->fresh()),
-                                ]);
+            'success' => true,
+            'data' => new ClientResource($client->fresh()),
+        ]);
     }
 
     /**
@@ -108,9 +106,9 @@ class ClientController extends Controller
         $client->update(['avatar' => $path]);
 
         return response()->json([
-                                    'success' => true,
-                                    'data' => ['avatar_url' => Storage::disk('public')->url($path)],
-                                ]);
+            'success' => true,
+            'data' => ['avatar_url' => Storage::disk('public')->url($path)],
+        ]);
     }
 
     /**
@@ -217,14 +215,14 @@ class ClientController extends Controller
     {
         try {
             return response()->json([
-                                        'success' => true,
-                                        'data' => PhoneMetaAction::getForClient(),
-                                    ]);
+                'success' => true,
+                'data' => PhoneMetaAction::getForClient(),
+            ]);
         } catch (Exception $e) {
             return response()->json([
-                                        'success' => false,
-                                        'message' => $e->getMessage(),
-                                    ], 400);
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
         }
     }
 
@@ -235,9 +233,9 @@ class ClientController extends Controller
     public function availabilities(Client $client): JsonResponse
     {
         return response()->json([
-                                    'success' => true,
-                                    'data' => $this->availabilityService->listByClient($client->id),
-                                ]);
+            'success' => true,
+            'data' => $this->availabilityService->listByClient($client->id),
+        ]);
     }
 
     /* -----------------------------------------------------------------
@@ -250,7 +248,7 @@ class ClientController extends Controller
      */
     private function deleteAvatarFile(?string $avatarPath): void
     {
-        if (!$avatarPath) {
+        if (! $avatarPath) {
             return;
         }
 
@@ -266,8 +264,8 @@ class ClientController extends Controller
     private function forbidden(): JsonResponse
     {
         return response()->json([
-                                    'success' => false,
-                                    'message' => 'Недостаточно прав',
-                                ], 403);
+            'success' => false,
+            'message' => 'Недостаточно прав',
+        ], 403);
     }
 }

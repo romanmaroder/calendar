@@ -18,8 +18,7 @@ class ClientAvailabilityController extends Controller
 {
     public function __construct(
         private readonly ClientAvailabilityService $availabilityService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -39,8 +38,8 @@ class ClientAvailabilityController extends Controller
     public function create(Request $request): Response
     {
         $request->validate([
-                               'client_id' => 'required|integer',
-                           ]);
+            'client_id' => 'required|integer',
+        ]);
 
         return Inertia::render('clientAvailabilities/Form', [
             'clientId' => $request->integer('client_id'),
@@ -64,10 +63,10 @@ class ClientAvailabilityController extends Controller
         $created = $this->availabilityService->create($request->validated());
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_created'),
-                                    'data' => $this->availabilityService->listByClient($created->client_id),
-                                ], 201);
+            'success' => true,
+            'message' => __('toast.has_been_created'),
+            'data' => $this->availabilityService->listByClient($created->client_id),
+        ], 201);
     }
 
     public function update(UpdateClientAvailabilityRequest $request, int $id): JsonResponse
@@ -76,10 +75,10 @@ class ClientAvailabilityController extends Controller
         $availability = $this->availabilityService->update($id, $request->validated());
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_updated'),
-                                    'data' => $this->availabilityService->listByClient($availability->client_id),
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_updated'),
+            'data' => $this->availabilityService->listByClient($availability->client_id),
+        ]);
     }
 
     public function destroy(int $id): JsonResponse
@@ -87,24 +86,24 @@ class ClientAvailabilityController extends Controller
         $this->availabilityService->delete($id);
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+        ]);
     }
 
     public function bulkDestroy(Request $request): JsonResponse
     {
         $validated = $request->validate([
-                                            'ids' => ['required', 'array', 'min:1'],
-                                            'ids.*' => ['required', 'integer', 'exists:client_availabilities,id'],
-                                        ]);
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'exists:client_availabilities,id'],
+        ]);
 
         $this->availabilityService->bulkDelete($validated['ids']);
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                    'count' => count($validated['ids']),
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+            'count' => count($validated['ids']),
+        ]);
     }
 }

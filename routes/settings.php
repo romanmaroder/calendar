@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Services\TranslationService;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -16,8 +17,8 @@ Route::middleware('auth')->group(function () {
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
 
     Route::get('settings/appearance', function () {
-        return Inertia::render('settings/Appearance',[
-            'translations'=>\App\Services\TranslationService::forSettingsAppearancePage()
+        return Inertia::render('settings/Appearance', [
+            'translations' => TranslationService::forSettingsAppearancePage(),
         ]);
     })->name('appearance');
 });

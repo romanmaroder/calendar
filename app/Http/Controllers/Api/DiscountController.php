@@ -1,4 +1,5 @@
 <?php
+
 // app/Http/Controllers/Api/DiscountController.php
 
 namespace App\Http\Controllers\Api;

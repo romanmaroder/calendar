@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
-
 /**
  * @property int $id
  * @property string $name
@@ -31,22 +30,23 @@ class Branch extends Model
     /** @use HasFactory<BranchFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    protected $fillable = ['name', 'phone', 'status', 'description', 'contact', 'avatar', 'company_id'];
 
-    protected $fillable = ['name','phone','status','description','contact','avatar','company_id'];
-    protected  $guarded = [];
+    protected $guarded = [];
 
     /**
      * Получить пользователей, которые принадлежат этому филиалу.
      */
     public function users(): HasMany
     {
-        return $this->hasMany(User::class,'branch_id', 'id');
+        return $this->hasMany(User::class, 'branch_id', 'id');
     }
 
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
+
     public function getStatus(): string
     {
         return $this->status ? 'active' : 'disabled';
@@ -59,5 +59,4 @@ class Branch extends Model
             'status' => 'boolean',
         ];
     }
-
 }

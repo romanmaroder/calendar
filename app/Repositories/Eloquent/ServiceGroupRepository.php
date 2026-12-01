@@ -7,7 +7,6 @@ use App\Repositories\Contracts\ServiceGroupRepositoryInterface;
 
 class ServiceGroupRepository implements ServiceGroupRepositoryInterface
 {
-
     public function all()
     {
         return ServiceGroup::ordered()->get();
@@ -27,6 +26,7 @@ class ServiceGroupRepository implements ServiceGroupRepositoryInterface
     {
         $group = ServiceGroup::findOrFail($id);
         $group->update($data);
+
         return $group->fresh();
     }
 

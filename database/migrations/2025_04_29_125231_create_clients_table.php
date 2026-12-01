@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('surname')->nullable();
             $table->string('middleName')->nullable();
             $table->string('phone')->nullable();
-            $table->string('comment',1000)->nullable();
+            $table->string('comment', 1000)->nullable();
             $table->boolean('blacklist')->nullable();
             $table->boolean('prepayment')->nullable();
             $table->smallInteger('discount')->nullable();

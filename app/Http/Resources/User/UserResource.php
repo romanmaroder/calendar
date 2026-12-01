@@ -22,19 +22,19 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         $response = [
-            'id' => $this->when(!empty($this->id), fn() => $this->id),
-            'name' => $this->when(!empty($this->name), fn() => $this->name),
-            'surname' => $this->when(!empty($this->surname), fn() => $this->surname),
-            'middleName' => $this->when(!empty($this->middleName), fn() => $this->middleName),
-            'phone' => $this->when(!empty($this->phone), fn() => $this->phone),
-            'email' => $this->when(!empty($this->email), fn() => $this->email),
-            'avatar' => $this->when(!empty($this->avatar), fn() => $this->avatar),
-            'branch_id' => $this->when(!empty($this->branch_id), fn() => $this->branch_id),
-            'comment' => $this->when(!empty($this->comment), fn() => $this->comment),
-            'birthday' => $this->when(!empty($this->birthday), fn() => $this->birthday?->format('Y-m-d')),
-            'created_at' => $this->when(!empty($this->created_at), fn() => $this->created_at?->format('Y-m-d')),
-            //'deleted_at' => $this->when(!empty($this->deleted_at), fn() => $this->deleted_at?->format('Y-m-d')),
-            'deleted_at'=>$this->deleted_at,
+            'id' => $this->when(! empty($this->id), fn () => $this->id),
+            'name' => $this->when(! empty($this->name), fn () => $this->name),
+            'surname' => $this->when(! empty($this->surname), fn () => $this->surname),
+            'middleName' => $this->when(! empty($this->middleName), fn () => $this->middleName),
+            'phone' => $this->when(! empty($this->phone), fn () => $this->phone),
+            'email' => $this->when(! empty($this->email), fn () => $this->email),
+            'avatar' => $this->when(! empty($this->avatar), fn () => $this->avatar),
+            'branch_id' => $this->when(! empty($this->branch_id), fn () => $this->branch_id),
+            'comment' => $this->when(! empty($this->comment), fn () => $this->comment),
+            'birthday' => $this->when(! empty($this->birthday), fn () => $this->birthday?->format('Y-m-d')),
+            'created_at' => $this->when(! empty($this->created_at), fn () => $this->created_at?->format('Y-m-d')),
+            // 'deleted_at' => $this->when(!empty($this->deleted_at), fn() => $this->deleted_at?->format('Y-m-d')),
+            'deleted_at' => $this->deleted_at,
             // Важно: отдаём роли
             'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn (Role $role) => [
                 'id' => $role->id,
@@ -55,6 +55,7 @@ class UserResource extends JsonResource
             $response['country'] = CountryMinResource::make($this->branch->company->country)->resolve();
             $response['resolved_country_id'] = $this->branch?->company?->country?->id;
         }
+
         return $response;
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-
 use App\Models\ServicePriceSchedule;
 use App\Repositories\Contracts\ServicePriceScheduleRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;

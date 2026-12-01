@@ -6,15 +6,15 @@ use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class EloquentUserRepository implements Contracts\UserRepositoryInterface
+class EloquentUserRepository implements UserRepositoryInterface
 {
-
     public function find(int $id): ?User
     {
         return User::with('roles')->findOrFail($id);
     }
+
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function getUserIdsInBranch(array $userIds, int $branchId): array
     {
@@ -26,7 +26,7 @@ class EloquentUserRepository implements Contracts\UserRepositoryInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function unsubscribeFromBranch(array $userIds): int
     {
@@ -37,8 +37,9 @@ class EloquentUserRepository implements Contracts\UserRepositoryInterface
 
     public function findWithBranchInfo(int $id): ?User
     {
-       return User::with(['branch', 'roles'])->findOrFail($id);
+        return User::with(['branch', 'roles'])->findOrFail($id);
     }
+
     public function findWithTrashedAndBranchInfo(int $id): ?User
     {
         return User::withTrashed()->with(['branch', 'roles'])->findOrFail($id);

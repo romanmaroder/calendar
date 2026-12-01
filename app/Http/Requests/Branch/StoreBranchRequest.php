@@ -24,21 +24,20 @@ class StoreBranchRequest extends FormRequest
     {
         $companyId = $this->input('company_id');
 
-        if (!$companyId) {
+        if (! $companyId) {
             throw ValidationException::withMessages([
-                                                        'company_id' => 'Поле Компания обязательно для заполнения.',
-                                                    ]);
+                'company_id' => 'Поле Компания обязательно для заполнения.',
+            ]);
         }
 
         $this->country = PhoneContextService::getCountryByCompanyId($companyId);
 
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'company_id' => 'Страна у указанной компании не найдена.',
-                                                    ]);
+                'company_id' => 'Страна у указанной компании не найдена.',
+            ]);
         }
     }
-
 
     /**
      * Get the validation rules that apply to the request.

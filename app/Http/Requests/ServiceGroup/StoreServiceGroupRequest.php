@@ -14,7 +14,7 @@ class StoreServiceGroupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'       => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ];
     }
@@ -23,7 +23,7 @@ class StoreServiceGroupRequest extends FormRequest
     {
         return [
             'name.required' => 'Укажите название группы.',
-            'name.max'      => 'Название группы не должно превышать 255 символов.',
+            'name.max' => 'Название группы не должно превышать 255 символов.',
         ];
     }
 }

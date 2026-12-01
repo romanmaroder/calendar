@@ -5,14 +5,12 @@ namespace App\Traits;
 trait UseColumns
 {
     /**
-     * @param array $makeHidden - массив с полями которые надо скрыть.
-     * @param array $makeVisible - массив с полями который нужно отобразить
-     * @return array
-     *
+     * @param  array  $makeHidden  - массив с полями которые надо скрыть.
+     * @param  array  $makeVisible  - массив с полями который нужно отобразить
      */
-    public static function columns( array $makeHidden=[], array $makeVisible=[]): array
+    public static function columns(array $makeHidden = [], array $makeVisible = []): array
     {
-        $model = new static();
+        $model = new static;
         $model->makeHidden($makeHidden);
         $model->makeVisible($makeVisible);
         $columns = array_diff($model->getFillable(), $model->getHidden());
@@ -21,5 +19,4 @@ trait UseColumns
             return [$model->field => $item, $model->header => ucfirst($item)];
         }, $columns);
     }
-
 }

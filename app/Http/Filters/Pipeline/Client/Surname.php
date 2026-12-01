@@ -9,9 +9,9 @@ class Surname
     public function handle(Builder $builder, \Closure $next)
     {
         if (request('surname')) {
-            $builder->where('surname', 'like', '%' . request('surname') . '%');
+            $builder->where('surname', 'like', '%'.request('surname').'%');
         }
+
         return $next($builder);
     }
-
 }

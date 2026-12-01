@@ -23,11 +23,12 @@ class StoreRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'           => ['required', 'string', 'max:50', 'unique:roles,name'],
+            'name' => ['required', 'string', 'max:50', 'unique:roles,name'],
             'permission_ids' => ['nullable', 'array'],
             'permission_ids.*' => ['exists:permissions,id'],
         ];
     }
+
     protected function prepareForValidation(): void
     {
         // Если фронтенд может прислать null вместо пустого массива — нормализуем
@@ -35,5 +36,4 @@ class StoreRoleRequest extends FormRequest
             $this->merge(['permission_ids' => []]);
         }
     }
-
 }

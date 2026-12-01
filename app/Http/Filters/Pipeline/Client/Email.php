@@ -9,9 +9,9 @@ class Email
     public function handle(Builder $builder, \Closure $next)
     {
         if (request('email')) {
-            $builder->where('email', 'like', '%' . request('email') . '%');
+            $builder->where('email', 'like', '%'.request('email').'%');
         }
+
         return $next($builder);
     }
-
 }

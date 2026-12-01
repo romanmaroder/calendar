@@ -1,10 +1,10 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Service\StoreServiceRequest;
 use App\Http\Requests\Service\UpdateServiceRequest;
+use App\Models\User;
 use App\Services\ServiceGroupService;
 use App\Services\ServicePriceScheduleService;
 use App\Services\ServiceService;
@@ -19,8 +19,7 @@ class ServiceController extends Controller
         private readonly ServiceService $serviceService,
         private readonly ServiceGroupService $groupService,
         private readonly ServicePriceScheduleService $scheduleService
-    ) {
-    }
+    ) {}
 
     // --- GET: страницы ---
 
@@ -43,7 +42,7 @@ class ServiceController extends Controller
         return Inertia::render('services/Form', [
             'service' => $this->serviceService->find($id),
             'groups' => $this->groupService->list(),
-            'schedules'=>$this->scheduleService->listByService($id),
+            'schedules' => $this->scheduleService->listByService($id),
         ]);
     }
 
@@ -59,10 +58,10 @@ class ServiceController extends Controller
     {
 
         $request->validate([
-                               'user_id' => 'sometimes|integer|exists:users,id',
-                           ]);
+            'user_id' => 'sometimes|integer|exists:users,id',
+        ]);
 
-        $masters = \App\Models\User::role(['master','manager', 'admin'])
+        $masters = User::role(['master', 'manager', 'admin'])
             ->orWhereHas('masterServices') // или любой ваш способ
             ->get(['id', 'name', 'email']);
 
@@ -73,7 +72,7 @@ class ServiceController extends Controller
                 ? $this->serviceService->listWithMasterPricing($userId)
                 : [],
             'user' => $userId
-                ? \App\Models\User::find($userId, ['id', 'name', 'email'])
+                ? User::find($userId, ['id', 'name', 'email'])
                 : null,
             'masters' => $masters,
         ]);
@@ -120,9 +119,9 @@ class ServiceController extends Controller
     public function storeSchedule(Request $request, int $serviceId): RedirectResponse
     {
         $validated = $request->validate([
-                                            'price'            => ['required', 'numeric', 'min:0'],
-                                            'effective_from'   => ['required', 'date', 'after:today'],
-                                        ]);
+            'price' => ['required', 'numeric', 'min:0'],
+            'effective_from' => ['required', 'date', 'after:today'],
+        ]);
 
         $validated['service_id'] = $serviceId;
 

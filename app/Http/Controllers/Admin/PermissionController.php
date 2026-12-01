@@ -12,10 +12,7 @@ use Spatie\Permission\Models\Permission;
 
 class PermissionController extends Controller
 {
-
-    public function __construct(private readonly PermissionService $service)
-    {
-    }
+    public function __construct(private readonly PermissionService $service) {}
 
     public function index()
     {
@@ -25,14 +22,14 @@ class PermissionController extends Controller
 
         return Inertia::render('admin/Permission/Index', [
             'permissions' => $permissions,
-            'translations'=> TranslationService::forPermissionsPage()
+            'translations' => TranslationService::forPermissionsPage(),
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('admin/Permission/Create',[
-            'translations'=> TranslationService::forPermissionsCreatePage()
+        return Inertia::render('admin/Permission/Create', [
+            'translations' => TranslationService::forPermissionsCreatePage(),
         ]);
     }
 
@@ -48,7 +45,7 @@ class PermissionController extends Controller
     {
         return Inertia::render('admin/Permission/Edit', [
             'permission' => $permission->only('id', 'name'),
-            'translations'=> TranslationService::forPermissionsUpdatePage()
+            'translations' => TranslationService::forPermissionsUpdatePage(),
         ]);
     }
 
@@ -60,10 +57,7 @@ class PermissionController extends Controller
             ->with('success', 'Разрешение обновлено');
     }
 
-    public function show()
-    {
-
-    }
+    public function show() {}
 
     public function destroy(Permission $permission)
     {

@@ -24,13 +24,10 @@ use Inertia\Inertia;
 
 class BranchController extends Controller
 {
-
     public function __construct(
         protected BranchUserService $branchUserService,
         protected BranchRepositoryInterface $branchRepository
-    ) {
-    }
-
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -43,7 +40,7 @@ class BranchController extends Controller
             'branches' => BranchResource::collection($branches)->resolve(),
             'count' => $branches->total(),
             'companies' => $this->getCompanies(),
-            'translations'=>TranslationService::forBranchPage()
+            'translations' => TranslationService::forBranchPage(),
         ]);
     }
 
@@ -53,7 +50,7 @@ class BranchController extends Controller
     public function create()
     {
         return Inertia::render('branch/Create', ['companies' => $this->getCompanies(),
-            'translations'=>TranslationService::forBranchCreatePage()]);
+            'translations' => TranslationService::forBranchCreatePage()]);
     }
 
     /**
@@ -63,6 +60,7 @@ class BranchController extends Controller
     {
         $validated = $request->validated();
         Branch::create($validated);
+
         return to_route('branch.index')->with('success', 'Branch created successfully.');
     }
 
@@ -77,14 +75,14 @@ class BranchController extends Controller
             return Inertia::render('branch/Show', [
                 'branch' => (new BranchWithUsersResource($branch))->resolve(),
                 'isDeleted' => true,
-                'translations'=>TranslationService::forBranchShowPage()
+                'translations' => TranslationService::forBranchShowPage(),
             ]);
         }
 
         return Inertia::render('branch/Show', [
             'branch' => (new BranchWithUsersResource($branch))->resolve(),
             'isDeleted' => false,
-            'translations'=>TranslationService::forBranchShowPage()
+            'translations' => TranslationService::forBranchShowPage(),
         ]);
     }
 
@@ -98,7 +96,7 @@ class BranchController extends Controller
         return Inertia::render('branch/Edit', [
             'branch' => (new BranchMinResource($branch))->resolve(),
             'companies' => $this->getCompanies(),
-            'translations'=>TranslationService::forBranchUpdatePage()
+            'translations' => TranslationService::forBranchUpdatePage(),
         ]);
     }
 
@@ -131,14 +129,14 @@ class BranchController extends Controller
         }
     }
 
-
     public function archive()
     {
         $branches = $this->branchRepository->listOnlyTrashed();
+
         return Inertia::render('branch/Archive', [
             'branches' => BranchMinResource::collection($branches)->resolve(),
             'count' => $branches->total(),
-            'translations'=>TranslationService::forBranchPage()
+            'translations' => TranslationService::forBranchPage(),
         ]);
     }
 
@@ -149,15 +147,16 @@ class BranchController extends Controller
     {
         $branch = Branch::findOrFail($id);
         $usersIds = $branch->users->pluck('id')->toArray();
-        if (!empty($usersIds)) {
+        if (! empty($usersIds)) {
             $this->branchUserService->unsubscribeUsers($usersIds, $branch->id);
         }
         $branch->delete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+            'code' => 200,
+        ]);
     }
 
     /**
@@ -170,7 +169,7 @@ class BranchController extends Controller
 
         foreach ($branches as $branch) {
             $usersIds = $branch->users->pluck('id')->toArray();
-            if (!empty($usersIds)) {
+            if (! empty($usersIds)) {
                 $this->branchUserService->unsubscribeUsers($usersIds, $branch->id);
             }
         }
@@ -181,26 +180,25 @@ class BranchController extends Controller
             [
                 'success' => true,
                 'count' => count($ids),
-                'message' =>  __('toast.move_to_the_basket'),
-                'code' => 200
+                'message' => __('toast.move_to_the_basket'),
+                'code' => 200,
             ]
         );
     }
 
-    /**
-     */
     public function forceDelete(string $id)
     {
         $branch = Branch::withTrashed()->findOrFail($id);
         $extension = explode('/', $branch->avatar);
         $avatar = end($extension);
-        Storage::disk('public')->delete('/avatars/' . $avatar);
+        Storage::disk('public')->delete('/avatars/'.$avatar);
         $branch->forceDelete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => 'ID:' . $branch->id . ' ' . $branch->name . __('toast.has_been_deleted'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => 'ID:'.$branch->id.' '.$branch->name.__('toast.has_been_deleted'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkForceDelete(Request $request)
@@ -212,38 +210,40 @@ class BranchController extends Controller
         foreach ($branches as $branch) {
             $extension = explode('/', $branch->avatar);
             $avatar = end($extension);
-            Storage::disk('public')->delete('/avatars/' . $avatar);
+            Storage::disk('public')->delete('/avatars/'.$avatar);
         }
 
-
         Branch::withTrashed()->whereIn('id', $ids)->forceDelete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                    'count' => count($ids)
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+            'count' => count($ids),
+        ]);
     }
 
     public function restore($id)
     {
         $branch = Branch::onlyTrashed()->findOrFail($id);
         $branch->restore();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => 'ID:' . $branch->id . ' ' . $branch->name . __('toast.has_been_restored'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => 'ID:'.$branch->id.' '.$branch->name.__('toast.has_been_restored'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkRestore(Request $request)
     {
         $ids = $request->input('ids', []);
         Branch::onlyTrashed()->whereIn('id', $ids)->restore();
+
         return response()->json([
-                                    'success' => true,
-                                    'code' => 200,
-                                    'message' => __('toast.has_been_restored')
-                                ]);
+            'success' => true,
+            'code' => 200,
+            'message' => __('toast.has_been_restored'),
+        ]);
     }
 
     public function unsubscribeUsers(Request $request, Branch $branch)
@@ -253,12 +253,12 @@ class BranchController extends Controller
             $count = $this->branchUserService->unsubscribeUsers($userIds, $branch->id);
 
             return response()->json([
-                                        'success' => true,
-                                        'message' => $count > 1
-                                            ? 'Пользователи успешно отписаны от филиала'
-                                            : 'Пользователь успешно отписан от филиала',
-                                        'count' => $count
-                                    ]);
+                'success' => true,
+                'message' => $count > 1
+                    ? 'Пользователи успешно отписаны от филиала'
+                    : 'Пользователь успешно отписан от филиала',
+                'count' => $count,
+            ]);
         } catch (BranchUserException $e) {
             return response()
                 ->json(['success' => false, 'message' => $e->getMessage()], 400);
@@ -269,7 +269,6 @@ class BranchController extends Controller
         }
     }
 
-
     public function formMeta(): JsonResponse
     {
         try {
@@ -279,9 +278,9 @@ class BranchController extends Controller
             return response()->json(['success' => true, 'data' => $meta]);
         } catch (Exception $e) {
             return response()->json([
-                                        'success' => false,
-                                        'message' => $e->getMessage(),
-                                    ], 400);
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
         }
     }
 

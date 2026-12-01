@@ -13,8 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateClientRequest extends FormRequest
 {
-
     protected ?Country $country = null;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -29,10 +29,10 @@ class UpdateClientRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->country = PhoneContextService::getCountryForClient();
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'phone' => 'Страна у указанного филиала не найдена.',
-                                                    ]);
+                'phone' => 'Страна у указанного филиала не найдена.',
+            ]);
         }
     }
 
@@ -56,10 +56,10 @@ class UpdateClientRequest extends FormRequest
             'total' => 'nullable|numeric',
             'source' => 'nullable|string',
             'birthday' => 'nullable|string',
-            'email' => ['nullable','string','lowercase','email','max:255',
-                Rule::unique(Client::class)->ignore($this->client)
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255',
+                Rule::unique(Client::class)->ignore($this->client),
             ],
-            'phone' =>array_merge(PhoneContextService::rulesForCountry($this->country),[Rule::unique(Client::class)
+            'phone' => array_merge(PhoneContextService::rulesForCountry($this->country), [Rule::unique(Client::class)
                 ->ignore($this->client)]),
         ];
     }

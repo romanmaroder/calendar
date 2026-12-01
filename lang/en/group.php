@@ -1,4 +1,5 @@
 <?php
+
 return [
     'company' => 'Company',
     'users' => 'Users',

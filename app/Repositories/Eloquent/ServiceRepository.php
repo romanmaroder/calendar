@@ -7,7 +7,6 @@ use App\Repositories\Contracts\ServiceRepositoryInterface;
 
 class ServiceRepository implements ServiceRepositoryInterface
 {
-
     public function all()
     {
         return Service::ordered()->with('group')->get();
@@ -29,6 +28,7 @@ class ServiceRepository implements ServiceRepositoryInterface
     {
         $service = Service::findOrFail($id);
         $service->update($data);
+
         return $service->fresh();
     }
 

@@ -23,7 +23,7 @@ return [
     'archive' => 'Архив',
     'company' => 'Компания',
     'status' => 'Статус',
-    'average_check'=>'Средний чек',
-    'calendar_entries'=>'Записи в календаре',
-    'sort_order'=>'Порядок сортировки'
+    'average_check' => 'Средний чек',
+    'calendar_entries' => 'Записи в календаре',
+    'sort_order' => 'Порядок сортировки',
 ];

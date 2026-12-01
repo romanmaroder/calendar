@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-           $table->unsignedTinyInteger('is_primary')->default(0)->after('phone');
+            $table->unsignedTinyInteger('is_primary')->default(0)->after('phone');
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-           $table->dropColumn('is_primary');
+            $table->dropColumn('is_primary');
         });
     }
 };

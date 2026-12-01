@@ -11,7 +11,7 @@ class Phone
         if (request('phone')) {
             $builder->where('phone', request('phone'));
         }
+
         return $next($builder);
     }
-
 }

@@ -106,7 +106,7 @@ class TranslationService
                 'delete_account' => __('button.delete_account'),
                 'password' => __('label.password'),
                 'cancel' => __('button.cancel'),
-            ]
+            ],
         ];
     }
 
@@ -147,7 +147,7 @@ class TranslationService
                 'light' => __('tabs.light'),
                 'dark' => __('tabs.dark'),
                 'system' => __('tabs.system'),
-            ]
+            ],
         ];
     }
 
@@ -165,7 +165,7 @@ class TranslationService
                 'create' => __('button.create'),
                 'save' => __('button.save'),
                 'cancel' => __('button.cancel'),
-                'confirm' => __('button.confirm')
+                'confirm' => __('button.confirm'),
             ],
             'dialog' => [
                 'roles_permission_question' => __('dialog.question'),
@@ -187,7 +187,7 @@ class TranslationService
             'placeholder' => [
                 'name' => __('roles.create.placeholder.name'),
                 'permissions' => __('roles.create.placeholder.permissions'),
-            ]
+            ],
         ];
     }
 
@@ -218,7 +218,7 @@ class TranslationService
                 'create' => __('button.create'),
                 'save' => __('button.save'),
                 'cancel' => __('button.cancel'),
-                'confirm' => __('button.confirm')
+                'confirm' => __('button.confirm'),
             ],
             'dialog' => [
                 'roles_permission_question' => __('dialog.question'),
@@ -244,7 +244,7 @@ class TranslationService
             'toast' => [
                 'create' => __('toast.create'),
                 'update' => __('toast.update'),
-            ]
+            ],
         ];
     }
 
@@ -261,7 +261,7 @@ class TranslationService
             'toast' => [
                 'create' => __('toast.create'),
                 'update' => __('toast.update'),
-            ]
+            ],
         ];
     }
 
@@ -308,7 +308,7 @@ class TranslationService
             'dialog' => [
                 'question' => __('dialog.question'),
                 'delete_forever_text' => __('dialog.delete_forever_text'),
-                'delete_to_basket_text' => __('dialog.delete_to_basket_text')
+                'delete_to_basket_text' => __('dialog.delete_to_basket_text'),
             ],
             'toast' => [
                 'info_message' => __('toast.info_message'),
@@ -340,7 +340,7 @@ class TranslationService
                 'phone' => __('label.phone'),
                 'main' => __('label.main'),
                 'description' => __('label.description'),
-            ]
+            ],
         ];
     }
 
@@ -366,7 +366,7 @@ class TranslationService
                 'phone' => __('label.phone'),
                 'main' => __('label.main'),
                 'description' => __('label.description'),
-            ]
+            ],
         ];
     }
 
@@ -389,7 +389,7 @@ class TranslationService
                 'branches' => __('label.branches'),
             ],
             'toast' => [
-                'route_not_found' => __('toast.route_not_found')
+                'route_not_found' => __('toast.route_not_found'),
             ],
         ];
     }
@@ -472,7 +472,7 @@ class TranslationService
                 'description' => __('label.description'),
                 'company' => __('label.company'),
                 'status' => __('label.status'),
-            ]
+            ],
         ];
     }
 
@@ -500,7 +500,7 @@ class TranslationService
                 'description' => __('label.description'),
                 'company' => __('label.company'),
                 'status' => __('label.status'),
-            ]
+            ],
         ];
     }
 
@@ -617,7 +617,7 @@ class TranslationService
             'toast' => [
                 'create' => __('toast.create'),
                 'update' => __('toast.update'),
-                'route_not_found' => __('toast.route_not_found')
+                'route_not_found' => __('toast.route_not_found'),
             ],
             'label' => [
                 'name' => __('label.name'),
@@ -705,7 +705,7 @@ class TranslationService
                 'loading' => __('table.loading'),
             ],
             'toast' => [
-                'route_not_found' => __('toast.route_not_found')
+                'route_not_found' => __('toast.route_not_found'),
             ],
         ];
     }
@@ -844,7 +844,7 @@ class TranslationService
                 'archive' => __('label.archive'),
                 'phone' => __('label.phone'),
                 'average_check' => __('label.average_check'),
-                'calendar_entries' => __('label.calendar_entries')
+                'calendar_entries' => __('label.calendar_entries'),
             ],
             'table' => [
                 'name' => __('table.name'),
@@ -859,7 +859,7 @@ class TranslationService
                 'total' => __('table.total'),
             ],
             'toast' => [
-                'route_not_found' => __('toast.route_not_found')
+                'route_not_found' => __('toast.route_not_found'),
             ],
         ];
     }
@@ -966,16 +966,16 @@ class TranslationService
             'nav_permissions' => __('nav.permissions'),
             'nav_settings' => __('nav.settings'),
             'nav_logout' => __('nav.logOut'),
-            'nav_categories'=> __('nav.categories'),
-            'nav_services'=> __('nav.services'),
-            'nav_price_list_master'=> __('nav.price_list_master'),
+            'nav_categories' => __('nav.categories'),
+            'nav_services' => __('nav.services'),
+            'nav_price_list_master' => __('nav.price_list_master'),
 
             'group_company' => __('group.company'),
             'group_users' => __('group.users'),
             'group_clients' => __('group.clients'),
             'group_roles' => __('group.roles'),
             'group_permissions' => __('group.permissions'),
-            'group_services'=> __('group.services'),
+            'group_services' => __('group.services'),
         ];
     }
 }

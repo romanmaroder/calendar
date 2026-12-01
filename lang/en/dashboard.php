@@ -1,4 +1,5 @@
 <?php
+
 return [
-  'dashboard_title' => 'Dashboard',
+    'dashboard_title' => 'Dashboard',
 ];

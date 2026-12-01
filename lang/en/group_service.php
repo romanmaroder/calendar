@@ -1,4 +1,5 @@
 <?php
+
 return [
     'index' => [
         'title' => 'Categories',
@@ -9,5 +10,5 @@ return [
     'update' => [
         'title' => 'Update category ',
     ],
-    'prompt'=>'The lower the number, the higher in the list.'
+    'prompt' => 'The lower the number, the higher in the list.',
 ];

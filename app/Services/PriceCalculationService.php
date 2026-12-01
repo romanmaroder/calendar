@@ -14,25 +14,25 @@ readonly class PriceCalculationService
         private UserMasterServiceRepositoryInterface $masterServiceRepo,
         private DiscountRepositoryInterface $discountRepo,
         private ServiceRepositoryInterface $serviceRepo
-    ) {
-    }
+    ) {}
 
     /**
      * Главная функция — рассчитать итоговую стоимость услуги
      * для конкретного мастера с учётом скидок.
      *
-     * @param int      $serviceId  ID услуги
-     * @param int|null $userId    ID мастера (null = базовая цена без мастер-наценки)
-     * @param bool     $applyDiscounts Применять ли скидки
-     * @param Carbon|null $at    Момент времени, на который считаем (по умолчанию сейчас)
+     * @param  int  $serviceId  ID услуги
+     * @param  int|null  $userId  ID мастера (null = базовая цена без мастер-наценки)
+     * @param  bool  $applyDiscounts  Применять ли скидки
+     * @param  Carbon|null  $at  Момент времени, на который считаем (по умолчанию сейчас)
      * @return array {
-     *     @var float  $base_price       Базовая цена из таблицы services
-     *     @var float  $master_price     Цена мастера (после применения price_type)
-     *     @var float  $discount_amount  Сумма скидки
-     *     @var float  $final_price       Итоговая цена
-     *     @var array  $discounts_details Детализация по каждой применённой скидке
-     *     @var string $price_type        Какой тип цены использован (base/fixed/percent)
-     * }
+     *
+     * @var float $base_price       Базовая цена из таблицы services
+     * @var float $master_price     Цена мастера (после применения price_type)
+     * @var float $discount_amount  Сумма скидки
+     * @var float $final_price       Итоговая цена
+     * @var array $discounts_details Детализация по каждой применённой скидке
+     * @var string $price_type        Какой тип цены использован (base/fixed/percent)
+     *             }
      */
     public function calculate(
         int $serviceId,
@@ -140,12 +140,12 @@ readonly class PriceCalculationService
         }
 
         return [
-            'base_price'        => $basePrice,
-            'master_price'      => $masterPrice,
-            'discount_amount'   => $discountAmount,
-            'final_price'       => $finalPrice,
+            'base_price' => $basePrice,
+            'master_price' => $masterPrice,
+            'discount_amount' => $discountAmount,
+            'final_price' => $finalPrice,
             'discounts_details' => $discountsDetails,
-            'price_type'        => $priceType,
+            'price_type' => $priceType,
         ];
     }
 
@@ -156,8 +156,8 @@ readonly class PriceCalculationService
      * - min_price: если цена мастера ниже min_price, скидка не применяется
      * - max_discount_amount: ограничение максимальной суммы скидки
      *
-     * @param Discount $discount   Модель скидки
-     * @param float    $masterPrice Цена мастера (до скидок)
+     * @param  Discount  $discount  Модель скидки
+     * @param  float  $masterPrice  Цена мастера (до скидок)
      * @return float Сумма скидки в валюте
      */
     private function calculateDiscountAmount(Discount $discount, float $masterPrice): float
@@ -197,30 +197,29 @@ readonly class PriceCalculationService
     private function buildDiscountDetail(Discount $discount, float $amount): array
     {
         return [
-            'id'                  => $discount->id,
-            'name'                => $discount->name,
-            'type'                => $discount->type,
-            'value'               => (float) $discount->value,
-            'calculated_amount'   => $amount,
-            'is_stackable'        => $discount->is_stackable,
+            'id' => $discount->id,
+            'name' => $discount->name,
+            'type' => $discount->type,
+            'value' => (float) $discount->value,
+            'calculated_amount' => $amount,
+            'is_stackable' => $discount->is_stackable,
         ];
     }
 }
 
-
-/// New version
-///
+// / New version
+// /
 //
-//namespace App\Services;
+// namespace App\Services;
 //
-//use App\Models\Discount;
-//use App\Repositories\Contracts\DiscountRepositoryInterface;
-//use App\Repositories\Contracts\ServiceRepositoryInterface;
-//use App\Repositories\Contracts\UserMasterServiceRepositoryInterface;
-//use Carbon\Carbon;
+// use App\Models\Discount;
+// use App\Repositories\Contracts\DiscountRepositoryInterface;
+// use App\Repositories\Contracts\ServiceRepositoryInterface;
+// use App\Repositories\Contracts\UserMasterServiceRepositoryInterface;
+// use Carbon\Carbon;
 //
-//readonly class PriceCalculationService
-//{
+// readonly class PriceCalculationService
+// {
 //    public function __construct(
 //        private UserMasterServiceRepositoryInterface $masterServiceRepo,
 //        private DiscountRepositoryInterface $discountRepo,
@@ -475,4 +474,4 @@ readonly class PriceCalculationService
 //            'is_stackable'      => $discount->is_stackable,
 //        ];
 //    }
-//}
+// }

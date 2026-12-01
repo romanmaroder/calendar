@@ -11,7 +11,6 @@ use Illuminate\Support\Carbon;
  */
 class CountryFactory extends Factory
 {
-
     /* public function definition(): array
      {
          return [
@@ -41,7 +40,7 @@ class CountryFactory extends Factory
         $phoneCodeMap = [
             'RU' => '+7',
             'US' => '+1',
-            //'DE' => '+49',
+            // 'DE' => '+49',
             // Можно расширить список
         ];
 
@@ -51,9 +50,9 @@ class CountryFactory extends Factory
         $phoneRegexMap = [
             'RU' => '^\+7\(\d{3}\)\d{3} \d{2} \d{2}$',
             'US' => '^(?:\+1)?\s?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$',
-            //'DE' => '/^\+49\d{10,12}$/',
+            // 'DE' => '/^\+49\d{10,12}$/',
         ];
-        $phoneMask =[
+        $phoneMask = [
             'RU' => '+7(999)999 99 99',
             'US' => '+1(999)999 9999',
         ];
@@ -62,7 +61,7 @@ class CountryFactory extends Factory
         $currencyMap = [
             'RU' => 'RUB',
             'US' => 'USD',
-            //'DE' => 'EUR',
+            // 'DE' => 'EUR',
         ];
 
         return [

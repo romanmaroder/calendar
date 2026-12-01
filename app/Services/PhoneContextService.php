@@ -9,7 +9,6 @@ use Exception;
 
 class PhoneContextService
 {
-
     /**
      * Получить страну по ID (для компании)
      */
@@ -28,7 +27,6 @@ class PhoneContextService
             ->country;
     }
 
-
     /**
      * Получить страну по ID филиала (для филиалов, сотрудников, любых сущностей с branch_id)
      */
@@ -41,6 +39,7 @@ class PhoneContextService
 
     /**
      * Получить «основную» страну для клиента: через филиал пользователя и is_primary
+     *
      * @throws Exception
      */
     public static function getCountryForClient(): Country
@@ -50,9 +49,10 @@ class PhoneContextService
             ->with('country')
             ->first();
 
-        if (!$primaryCompany) {
+        if (! $primaryCompany) {
             throw new Exception('Нет основной компании. Назначьте её.');
         }
+
         return $primaryCompany->country;
     }
 
@@ -62,8 +62,8 @@ class PhoneContextService
     public static function rulesForCountry(Country $country): array
     {
         return [
-            'phone' => [ 'required','string', 'max:50','regex:' . $country->phone_regex],
-            //'phone_secondary' => ['nullable', 'string', 'max:50', 'regex:' . $country->phone_regex],
+            'phone' => ['required', 'string', 'max:50', 'regex:'.$country->phone_regex],
+            // 'phone_secondary' => ['nullable', 'string', 'max:50', 'regex:' . $country->phone_regex],
         ];
     }
 

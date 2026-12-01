@@ -3,5 +3,5 @@
 return [
     'light' => 'Light',
     'dark' => 'Dark',
-    'system' => 'System'
+    'system' => 'System',
 ];

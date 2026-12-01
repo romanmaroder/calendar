@@ -25,14 +25,14 @@ class NewPasswordController extends Controller
         return Inertia::render('auth/ResetPassword', [
             'email' => $request->email,
             'token' => $request->route('token'),
-            'translations'=>TranslationService::forResetPasswordPage(),
+            'translations' => TranslationService::forResetPasswordPage(),
         ]);
     }
 
     /**
      * Handle an incoming new password request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {

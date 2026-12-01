@@ -13,7 +13,6 @@ use Illuminate\Validation\ValidationException;
 
 class StoreClientRequest extends FormRequest
 {
-
     protected ?Country $country = null;
 
     /**
@@ -24,20 +23,18 @@ class StoreClientRequest extends FormRequest
         return true;
     }
 
-
     /**
      * @throws Exception
      */
     protected function prepareForValidation(): void
     {
         $this->country = PhoneContextService::getCountryForClient();
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'phone' => 'Страна у указанного филиала не найдена.',
-                                                    ]);
+                'phone' => 'Страна у указанного филиала не найдена.',
+            ]);
         }
     }
-
 
     /**
      * Get the validation rules that apply to the request.
@@ -59,9 +56,9 @@ class StoreClientRequest extends FormRequest
             'total' => 'nullable|numeric',
             'source' => 'nullable|string',
             'birthday' => 'nullable|string',
-            'email' => 'required|string|lowercase|email|max:255|unique:' . Client::class,
+            'email' => 'required|string|lowercase|email|max:255|unique:'.Client::class,
             'password' => 'nullable|string|min:8',
-            'phone' =>array_merge(PhoneContextService::rulesForCountry($this->country),[Rule::unique(Client::class)
+            'phone' => array_merge(PhoneContextService::rulesForCountry($this->country), [Rule::unique(Client::class)
                 ->ignore($this->client)]),
         ];
     }

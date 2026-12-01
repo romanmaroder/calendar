@@ -4,14 +4,13 @@ namespace App\Models;
 
 use App\Traits\HasAvatarUrl;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -33,9 +32,10 @@ use Illuminate\Support\Facades\Storage;
 class Client extends Model
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasAvatarUrl;
+    use HasAvatarUrl, HasFactory, Notifiable, SoftDeletes;
 
     protected string $field = 'field';
+
     protected string $header = 'header';
 
     /**
@@ -71,12 +71,11 @@ class Client extends Model
         'password',
         'remember_token',
         'updated_at',
-        'email_verified_at'
+        'email_verified_at',
     ];
 
     /**
      * Если значение не передано или пусто — используем дефолтное
-     * @param $value
      */
     public function setPasswordAttribute($value): void
     {

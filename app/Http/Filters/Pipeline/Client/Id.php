@@ -11,7 +11,7 @@ class Id
         if (request('id')) {
             $builder->where('id', request('id'));
         }
+
         return $next($builder);
     }
-
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Discount\StoreDiscountRequest;
 use App\Http\Requests\Discount\UpdateDiscountRequest;
+use App\Models\User;
 use App\Services\DiscountService;
 use App\Services\ServiceGroupService;
 use App\Services\ServiceService;
@@ -17,8 +18,7 @@ class DiscountController extends Controller
         private readonly DiscountService $discountService,
         private readonly ServiceService $serviceService,
         private readonly ServiceGroupService $groupService
-    ) {
-    }
+    ) {}
 
     // --- GET: страницы ---
 
@@ -34,7 +34,7 @@ class DiscountController extends Controller
         return Inertia::render('discounts/Form', [
             'services' => $this->serviceService->listActive(),
             'groups' => $this->groupService->list(),
-            'masters' => \App\Models\User::role(['master','manager', 'admin'])->get(['id', 'name', 'email']),
+            'masters' => User::role(['master', 'manager', 'admin'])->get(['id', 'name', 'email']),
         ]);
     }
 
@@ -44,7 +44,7 @@ class DiscountController extends Controller
             'discount' => $this->discountService->find($id),
             'services' => $this->serviceService->listActive(),
             'groups' => $this->groupService->list(),
-            'masters' => \App\Models\User::role(['master','manager', 'admin'])->get(['id', 'name', 'email']),
+            'masters' => User::role(['master', 'manager', 'admin'])->get(['id', 'name', 'email']),
         ]);
     }
 

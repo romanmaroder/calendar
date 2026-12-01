@@ -11,6 +11,7 @@ class UserMasterService extends Model
     use HasFactory;
 
     protected $table = 'user_master_services';
+
     protected $fillable = [
         'user_id',
         'service_id',
@@ -18,7 +19,6 @@ class UserMasterService extends Model
         'price_value',
         'price',
     ];
-
 
     /**
      * Мастер (пользователь), оказывающий услугу.

@@ -34,7 +34,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         // Получаем аутентифицированного пользователя
         $user = Auth::user();
-        if (!$user->roles()->exists()) {
+        if (! $user->roles()->exists()) {
             // Разлогиниваем, чтобы сессия не считалась валидной
             Auth::logout();
             $request->session()->invalidate();
@@ -47,8 +47,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         // Проверка: не подтверждён email И домен временный
-        if ($user->email === null || str_ends_with( $user->email,'@admincreate.com'))
-        {
+        if ($user->email === null || str_ends_with($user->email, '@admincreate.com')) {
             // Добавляем сообщение в сессию (оно пропадёт после показа)
             session()->flash('profile_warning', [
                 'type' => 'warning',
@@ -58,8 +57,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('profile.update');
         }
 
-        if ( $user->requires_password_change === 1)
-        {
+        if ($user->requires_password_change === 1) {
             // Добавляем сообщение в сессию (оно пропадёт после показа)
             session()->flash('profile_warning', [
                 'type' => 'warning',
@@ -68,7 +66,6 @@ class AuthenticatedSessionController extends Controller
 
             return redirect()->route('password.update');
         }
-
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

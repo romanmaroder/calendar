@@ -14,19 +14,19 @@ class CalculatePriceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'service_id'      => ['required', 'integer', 'exists:services,id'],
-            'user_id'         => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
+            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'user_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
             'apply_discounts' => ['sometimes', 'boolean'],
         ];
     }
 
-    //TODO перевод
+    // TODO перевод
     public function messages(): array
     {
         return [
             'service_id.required' => 'Укажите ID услуги.',
-            'service_id.exists'   => 'Указанная услуга не существует.',
-            'user_id.exists'      => 'Указанный мастер не существует.',
+            'service_id.exists' => 'Указанная услуга не существует.',
+            'user_id.exists' => 'Указанный мастер не существует.',
         ];
     }
 }

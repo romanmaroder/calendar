@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\ServiceService;
 use Inertia\Inertia;
 
@@ -15,8 +16,7 @@ class PriceCalculationController extends Controller
     {
         return Inertia::render('priceCalculation/Calculate', [
             'services' => $this->serviceService->listActive(),
-            'masters' => \App\Models\User::role(['master', 'admin'])->get(['id', 'name', 'email']),
+            'masters' => User::role(['master', 'admin'])->get(['id', 'name', 'email']),
         ]);
     }
 }
-

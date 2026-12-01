@@ -2,7 +2,6 @@
 
 namespace App\Models\Country;
 
-use App\Models\Branch\Branch;
 use App\Models\Company\Company;
 use Database\Factories\CountryFactory;
 use Faker\Generator;
@@ -54,6 +53,7 @@ class Country extends Model
         if ($this->phone_regex) {
             return app(Generator::class)->regexify($this->phone_regex);
         }
+
         return app(Generator::class)->phoneNumber;
     }
 

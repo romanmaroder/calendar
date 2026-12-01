@@ -19,10 +19,11 @@ class CompanyFactory extends Factory
     public function definition(): array
     {
         $country = Country::first();
+
         return [
             'name' => 'New Company',
             'phone' => $country->generatePhoneNumber(),
-            'is_primary'=>$this->faker->boolean(100),
+            'is_primary' => $this->faker->boolean(100),
             'description' => 'Company Description',
             'contact' => $this->faker->address(),
             'info' => 'What does the company do?',

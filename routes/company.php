@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\CompanyController;
 
 Route::middleware(['auth'])->group(function () {
@@ -49,7 +48,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('company.bulk.restore')
         ->middleware('permission:companies.restore');
 
-
     // 4. Resource — в самом конце, чтобы не «перехватывать» кастомные пути
     Route::resource('company', CompanyController::class)
         ->only(['index', 'create', 'store', 'edit', 'update', 'show'])
@@ -58,7 +56,5 @@ Route::middleware(['auth'])->group(function () {
         ->middlewareFor(['create', 'store'], ['permission:companies.create'])
         ->middlewareFor(['edit', 'update'], ['permission:companies.edit'])
         ->withTrashed(['show']); // show работает и с trashed-записями
-
-
 
 });

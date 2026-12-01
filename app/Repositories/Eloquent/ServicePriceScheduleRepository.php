@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ServicePriceScheduleRepository implements ServicePriceScheduleRepositoryInterface
 {
-
     public function all(): Collection
     {
         return ServicePriceSchedule::with('service')->get();

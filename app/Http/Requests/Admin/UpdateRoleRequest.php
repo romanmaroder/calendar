@@ -14,6 +14,7 @@ class UpdateRoleRequest extends FormRequest
     {
         parent::__construct($query, $request, $attributes, $cookies, $files, $server, $content);
     }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -36,7 +37,7 @@ class UpdateRoleRequest extends FormRequest
         $this->role = $role;
 
         $rules = [
-            'name'           => ['required', 'string', 'max:50'],
+            'name' => ['required', 'string', 'max:50'],
             'permission_ids' => ['nullable', 'array'],
             'permission_ids.*' => ['exists:permissions,id'],
         ];
@@ -48,11 +49,11 @@ class UpdateRoleRequest extends FormRequest
 
         return $rules;
     }
+
     protected function prepareForValidation(): void
     {
         if ($this->has('permission_ids') && $this->permission_ids === null) {
             $this->merge(['permission_ids' => []]);
         }
     }
-
 }

@@ -14,20 +14,21 @@ class UpdateUserMasterServiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'price_type'  => ['required', 'in:base,fixed,percent,amount'],
+            'price_type' => ['required', 'in:base,fixed,percent,amount'],
             'price_value' => ['required', 'numeric'],
         ];
     }
-//TODO перевод
+
+    // TODO перевод
     public function messages(): array
     {
         return [
             'price_type.in' => 'Тип цены должен быть: base, fixed, percent или amount.',
-            'price_value.min'      => 'Значение цены не может быть отрицательным.',
+            'price_value.min' => 'Значение цены не может быть отрицательным.',
         ];
     }
 
-//TODO перевод
+    // TODO перевод
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {

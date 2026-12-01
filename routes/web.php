@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\ClientAvailabilityController;
 use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\PriceCalculationController;
@@ -8,22 +7,21 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ServiceGroupController;
 use App\Http\Controllers\Upload\AvatarController;
 use App\Http\Controllers\UserMasterServiceController;
+use App\Services\TranslationService;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome',[
-        'translations'=>\App\Services\TranslationService::forWelcomePage()
+    return Inertia::render('Welcome', [
+        'translations' => TranslationService::forWelcomePage(),
     ]);
 })->name('home');
 
 Route::get('dashboard', function () {
-    return Inertia::render('Dashboard',[
-        'translations'=>\App\Services\TranslationService::forDashboardPage()
+    return Inertia::render('Dashboard', [
+        'translations' => TranslationService::forDashboardPage(),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
-
-
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Категории услуг — полный resource
@@ -46,7 +44,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('services.history');
     Route::get('services/for-master', [ServiceController::class, 'masterPricing'])
         ->name('services.master-pricing');
-
 
     // Аватары
     Route::post('/upload', [AvatarController::class, 'store'])
@@ -76,8 +73,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('price/calculate', [PriceCalculationController::class, 'calculate'])
         ->name('price.calculate');
 });
-
-
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

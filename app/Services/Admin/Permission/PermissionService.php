@@ -2,8 +2,8 @@
 
 namespace App\Services\Admin\Permission;
 
-use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
 
 class PermissionService
 {
@@ -14,9 +14,9 @@ class PermissionService
     {
         return DB::transaction(function () use ($data) {
             return Permission::create([
-                                          'name'       => $data['name'],
-                                          'guard_name' => $data['guard_name'] ?? 'web',
-                                      ]);
+                'name' => $data['name'],
+                'guard_name' => $data['guard_name'] ?? 'web',
+            ]);
         });
     }
 
@@ -27,9 +27,9 @@ class PermissionService
     {
         return DB::transaction(function () use ($permission, $data) {
             $permission->update([
-                                    'name'       => $data['name'],
-                                    'guard_name' => $data['guard_name'] ?? $permission->guard_name,
-                                ]);
+                'name' => $data['name'],
+                'guard_name' => $data['guard_name'] ?? $permission->guard_name,
+            ]);
 
             return $permission->refresh();
         });

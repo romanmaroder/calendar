@@ -19,7 +19,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('avatar')
         ->middleware('permission:users.edit');
 
-
     // Soft delete (одна запись)
     Route::delete('/users/{id}', [UserController::class, 'softDelete'])
         ->name('users.soft.delete')
@@ -35,7 +34,6 @@ Route::middleware(['auth'])->group(function () {
         ->name('users.force')
         ->middleware('permission:users.force-delete');
 
-
     // Bulk force delete
     Route::delete('/users/{ids}/bulk/force', [UserController::class, 'bulkForceDelete'])
         ->name('users.bulk.force')
@@ -50,7 +48,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/users/{ids}/bulk/restore', [UserController::class, 'bulkRestore'])
         ->name('users.bulk.restore')
         ->middleware('permission:users.restore');
-
 
     // 4. Resource — в самом конце, чтобы не «перехватывать» кастомные пути
     Route::resource('users', UserController::class)

@@ -1,4 +1,5 @@
 <?php
+
 // app/Http/Controllers/Web/ServiceGroupController.php
 
 namespace App\Http\Controllers\Web;
@@ -7,9 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ServiceGroup\StoreServiceGroupRequest;
 use App\Http\Requests\ServiceGroup\UpdateServiceGroupRequest;
 use App\Services\ServiceGroupService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\RedirectResponse;
 
 class ServiceGroupController extends Controller
 {

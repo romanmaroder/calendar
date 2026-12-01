@@ -1,9 +1,9 @@
 <?php
 
-return[
+return [
     'save' => 'Save',
     'saved' => 'Saved.',
-    'saving'=>'Saving...',
+    'saving' => 'Saving...',
     'save_password' => 'Save password.',
     'cancel' => 'Cancel',
     'delete' => 'Delete',
@@ -14,9 +14,9 @@ return[
     'create_account' => 'Create account',
     'back' => 'Back',
     'confirm' => 'Confirm',
-    'reset_password'=>'Reset password',
-    'reset'=>'Reset',
-    'restore'=>'Restore',
+    'reset_password' => 'Reset password',
+    'reset' => 'Reset',
+    'restore' => 'Restore',
     'close' => 'Close',
-    'unsubscribe'=>' Unsubscribe'
+    'unsubscribe' => ' Unsubscribe',
 ];

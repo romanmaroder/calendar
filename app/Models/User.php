@@ -17,9 +17,10 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasRoles;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected string $field = 'field';
+
     protected string $header = 'header';
 
     /**
@@ -39,8 +40,9 @@ class User extends Authenticatable
         'branch_id',
         'password',
         'role_ids',
-        'requires_password_change'
+        'requires_password_change',
     ];
+
     protected $guarded = [];
 
     /**
@@ -51,7 +53,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
-        'email_verified_at'
+        'email_verified_at',
     ];
 
     /**
@@ -64,7 +66,8 @@ class User extends Authenticatable
 
     /**
      * Если значение не передано или пусто — используем дефолтное
-     * @param $value
+     *
+     * @param  $value
      */
     /*public function setPasswordAttribute($value): void
     {
@@ -74,7 +77,6 @@ class User extends Authenticatable
         $this->attributes['password'] = $hashed;
         $this->syncOriginal('password'); // важно для сохранения
     }*/
-
 
     /**
      * Услуги, которые оказывает мастер, с индивидуальными ценами.
@@ -92,7 +94,6 @@ class User extends Authenticatable
         return $this->hasMany(Discount::class, 'user_id');
     }
 
-
     /**
      * Get the attributes that should be cast.
      *
@@ -102,13 +103,12 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            //'password' => 'hashed',
+            // 'password' => 'hashed',
             'created_at' => 'datetime:Y/m/d H:i',
             'birthday' => 'date:Y-m-d',
             'name' => Ucfirst::class,
             'middleName' => Ucfirst::class,
-            'surname' => Ucfirst::class
+            'surname' => Ucfirst::class,
         ];
     }
-
 }

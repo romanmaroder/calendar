@@ -60,14 +60,13 @@ class Discount extends Model
             });
     }
 
-
     protected $casts = [
-        'value'               => 'decimal:2',
-        'min_price'           => 'decimal:2',
+        'value' => 'decimal:2',
+        'min_price' => 'decimal:2',
         'max_discount_amount' => 'decimal:2',
-        'is_stackable'        => 'boolean',
-        'is_active'           => 'boolean',
-        'starts_at'           => 'datetime',
-        'ends_at'             => 'datetime',
+        'is_stackable' => 'boolean',
+        'is_active' => 'boolean',
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
     ];
 }

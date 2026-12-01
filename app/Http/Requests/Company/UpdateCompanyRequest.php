@@ -11,7 +11,6 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateCompanyRequest extends FormRequest
 {
-
     protected ?Country $country = null;
 
     /**
@@ -26,29 +25,29 @@ class UpdateCompanyRequest extends FormRequest
     {
         $countryId = $this->input('country_id');
 
-        if (!$countryId) {
+        if (! $countryId) {
             throw ValidationException::withMessages([
-                                                        'country_id' => 'Необходимо указать страну.',
-                                                    ]);
+                'country_id' => 'Необходимо указать страну.',
+            ]);
         }
 
         $this->country = PhoneContextService::getCountryForCompany($countryId);
 
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'country_id' => 'Указанная страна не найдена.',
-                                                    ]);
+                'country_id' => 'Указанная страна не найдена.',
+            ]);
         }
 
         // Проверка на наличие другой основной компании — именно здесь
         $hasOtherPrimary = Company::query()
             ->where('is_primary', true)
-            ->when($countryId, fn($q) => $q->where('id', '!=', $countryId))
+            ->when($countryId, fn ($q) => $q->where('id', '!=', $countryId))
             ->exists();
         if ($this->boolean('is_primary') && $hasOtherPrimary) {
             throw ValidationException::withMessages([
-                                                        'is_primary' => 'Сначала удалите или снимите флаг "Основная" с существующей компании.',
-                                                    ]);
+                'is_primary' => 'Сначала удалите или снимите флаг "Основная" с существующей компании.',
+            ]);
         }
     }
 
@@ -67,7 +66,7 @@ class UpdateCompanyRequest extends FormRequest
             'info' => 'nullable|string|max:500',
             'avatar' => 'nullable|string',
             'is_primary' => 'nullable|boolean',
-            'phone'=>PhoneContextService::rulesForCountry($this->country),
+            'phone' => PhoneContextService::rulesForCountry($this->country),
         ];
     }
 }

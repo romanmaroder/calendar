@@ -65,29 +65,29 @@ class PermissionSeeder extends Seeder
 
         // Права для менеджера
         $managerRole->givePermissionTo([
-                                           'companies.view',
-                                           'branches.view',
-                                           'users.view',
-                                           'users.create',
-                                           'users.edit',
-                                           'users.delete',
-                                           'users.assign-role',
-                                           'clients.view',
-                                           'clients.create',
-                                           'clients.edit',
-                                           'clients.delete',
-                                           'services.view',
-                                           'services.edit',
-                                           'services.delete',
-                                       ]);
+            'companies.view',
+            'branches.view',
+            'users.view',
+            'users.create',
+            'users.edit',
+            'users.delete',
+            'users.assign-role',
+            'clients.view',
+            'clients.create',
+            'clients.edit',
+            'clients.delete',
+            'services.view',
+            'services.edit',
+            'services.delete',
+        ]);
 
         // Права для мастера
         $masterRole->givePermissionTo([
-                                          'companies.view',
-                                          'branches.view',
-                                          'users.view', // может видеть список мастеров/сотрудников
-                                          'clients.view',
-                                          'services.view',
-                                      ]);
+            'companies.view',
+            'branches.view',
+            'users.view', // может видеть список мастеров/сотрудников
+            'clients.view',
+            'services.view',
+        ]);
     }
 }

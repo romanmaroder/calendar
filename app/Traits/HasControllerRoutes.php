@@ -5,9 +5,6 @@ namespace App\Traits;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
-
-
-
 trait HasControllerRoutes
 {
     /**
@@ -28,14 +25,13 @@ trait HasControllerRoutes
      *       ]
      *   ]
      * ]
-     * @return array
      */
     public function getControllerRoutes(): array
     {
         return cache()->remember(
-            'controller_routes_' . static::class,
+            'controller_routes_'.static::class,
             60, // 1 минута
-            fn() => $this->fetchControllerRoutes()
+            fn () => $this->fetchControllerRoutes()
         );
     }
 
@@ -47,7 +43,8 @@ trait HasControllerRoutes
     public function getRoutesByMethod(string $httpMethod): array
     {
         $routes = $this->getControllerRoutes();
-        return array_filter($routes, fn($route) => in_array($httpMethod, $route['method']));
+
+        return array_filter($routes, fn ($route) => in_array($httpMethod, $route['method']));
     }
 
     public function getControllerUris(): array
@@ -66,29 +63,27 @@ trait HasControllerRoutes
                 str_contains($action['controller'], $controllerClass)
             ) {
                 $controllerRoutes[] = [
-                    //'method' => implode(', ', $route->methods()),
-                    //'name'   => $route->getName() ?? 'unnamed',
-                    //Str::after($action['controller'], '@')   => $route->getName() ?? 'unnamed',
-                    //Str::after($action['controller'], '@') => $route->getName(),
-                    //'action' => $action['uses'],
-                    'uri'    => [Str::after($action['uses'], '@') =>$route->getName() ??  $route->uri()],
+                    // 'method' => implode(', ', $route->methods()),
+                    // 'name'   => $route->getName() ?? 'unnamed',
+                    // Str::after($action['controller'], '@')   => $route->getName() ?? 'unnamed',
+                    // Str::after($action['controller'], '@') => $route->getName(),
+                    // 'action' => $action['uses'],
+                    'uri' => [Str::after($action['uses'], '@') => $route->getName() ?? $route->uri()],
                 ];
             }
         }
+
         return [Str::lower(Str::before(class_basename($controllerClass), 'Controller')) => array_merge_recursive(
-            ... $controllerRoutes
+            ...$controllerRoutes
         )];
     }
 
-
     /**
      * Объединяет маршруты контроллеров в один массив
-     * @param ...$routes
-     * @return array
      */
     public function routeMerge(...$routes): array
     {
-         return array_merge(...$routes);
+        return array_merge(...$routes);
     }
 
     private function fetchControllerRoutes(): array
@@ -102,12 +97,12 @@ trait HasControllerRoutes
             if (isset($action['controller']) && str_contains($action['controller'], static::class)) {
 
                 $controllerRoutes[] = [
-                    //'method' => $route->methods(),
-                    //'name' => $route->getName(),
-                    //'uri' => $route->uri(),
-                    //Str::after($action['controller'], '@') => $route->getName(),
-                    //'action' => $action['uses'] ,
-                    'uri'    => [Str::after($action['uses'], '@') =>$route->getName() ?? $route->uri()],
+                    // 'method' => $route->methods(),
+                    // 'name' => $route->getName(),
+                    // 'uri' => $route->uri(),
+                    // Str::after($action['controller'], '@') => $route->getName(),
+                    // 'action' => $action['uses'] ,
+                    'uri' => [Str::after($action['uses'], '@') => $route->getName() ?? $route->uri()],
                 ];
             }
         }
@@ -115,8 +110,7 @@ trait HasControllerRoutes
         return [
             Str::lower(Str::before(class_basename(static::class), 'Controller')) => array_merge_recursive(
                 ...$controllerRoutes
-            )
+            ),
         ];
     }
-
 }

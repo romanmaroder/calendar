@@ -23,8 +23,8 @@ class AvatarBranchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id'=>'required|exists:branches,id',
-            'avatar'=>'nullable|string',
+            'id' => 'required|exists:branches,id',
+            'avatar' => 'nullable|string',
         ];
     }
 }

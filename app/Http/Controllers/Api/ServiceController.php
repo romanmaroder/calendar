@@ -1,4 +1,5 @@
 <?php
+
 // app/Http/Controllers/Api/ServiceController.php
 
 namespace App\Http\Controllers\Api;
@@ -6,8 +7,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Service\StoreServiceRequest;
 use App\Http\Requests\Service\UpdateServiceRequest;
-use App\Http\Resources\ServiceResource;
 use App\Http\Resources\ServicePriceHistoryResource;
+use App\Http\Resources\ServiceResource;
 use App\Http\Resources\ServiceWithMasterPriceResource;
 use App\Services\ServiceService;
 use Illuminate\Http\JsonResponse;

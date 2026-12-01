@@ -17,9 +17,10 @@ class BranchUserService
     /**
      * Отписывает пользователей от филиала
      *
-     * @param array $userIds IDs пользователей
-     * @param int $branchId ID филиала
+     * @param  array  $userIds  IDs пользователей
+     * @param  int  $branchId  ID филиала
      * @return int Количество отписанных пользователей
+     *
      * @throws BranchUserException
      */
     public function unsubscribeUsers(array $userIds, int $branchId): int

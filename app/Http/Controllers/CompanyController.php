@@ -20,10 +20,7 @@ use Inertia\Inertia;
 
 class CompanyController extends Controller
 {
-
-    public function __construct(protected CompanyRepositoryInterface $companyRepository)
-    {
-    }
+    public function __construct(protected CompanyRepositoryInterface $companyRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -32,12 +29,13 @@ class CompanyController extends Controller
     public function index()
     {
         $companies = $this->companyRepository->listWithCountryAndBranchesInfo();
+
         return Inertia::render(
             'company/Index',
             [
                 'companies' => CompanyResource::collection($companies)->resolve(),
                 'countries' => $this->getCountries(),
-                'translations'=>TranslationService::forCompanyPage()
+                'translations' => TranslationService::forCompanyPage(),
             ]
         );
     }
@@ -48,9 +46,9 @@ class CompanyController extends Controller
     public function create()
     {
         return Inertia::render('company/Create',
-                               ['countries' => $this->getCountries(),
-                                   'translations'=>TranslationService::forCompanyCreatePage()
-                               ]
+            ['countries' => $this->getCountries(),
+                'translations' => TranslationService::forCompanyCreatePage(),
+            ]
         );
     }
 
@@ -62,6 +60,7 @@ class CompanyController extends Controller
         $validated = $request->validated();
 
         Company::create($validated);
+
         return to_route('company.index')->with('success', 'Company created successfully.');
     }
 
@@ -76,15 +75,16 @@ class CompanyController extends Controller
             return Inertia::render('company/Show', [
                 'company' => (new CompanyResource($company))->resolve(),
                 'isDeleted' => true,
-                'translations'=>TranslationService::forCompanyShowPage()
+                'translations' => TranslationService::forCompanyShowPage(),
             ]);
         }
+
         return Inertia::render(
             'company/Show',
             ['company' => (new CompanyResource($company))->resolve(),
                 'isDeleted' => false,
-                'translations'=>TranslationService::forCompanyShowPage()
-                ]
+                'translations' => TranslationService::forCompanyShowPage(),
+            ]
         );
     }
 
@@ -96,7 +96,7 @@ class CompanyController extends Controller
         return Inertia::render('company/Edit', [
             'company' => (new CompanyResource($company))->resolve(),
             'countries' => $this->getCountries(),
-            'translations'=>TranslationService::forCompanyUpdatePage()
+            'translations' => TranslationService::forCompanyUpdatePage(),
         ]);
     }
 
@@ -131,10 +131,11 @@ class CompanyController extends Controller
     public function archive()
     {
         $companies = $this->companyRepository->listOnlyTrashed();
+
         return Inertia::render('company/Archive', [
             'companies' => CompanyResource::collection($companies)->resolve(),
             'count' => $companies->total(),
-            'translations'=>TranslationService::forCompanyPage()
+            'translations' => TranslationService::forCompanyPage(),
         ]);
     }
 
@@ -143,10 +144,10 @@ class CompanyController extends Controller
         $this->companyRepository->findOrFail($id)->delete();
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkSoftDelete(Request $request)
@@ -160,7 +161,7 @@ class CompanyController extends Controller
                 'success' => true,
                 'count' => count($ids),
                 'message' => __('toast.move_to_the_basket'),
-                'code' => 200
+                'code' => 200,
             ]
         );
     }
@@ -171,13 +172,14 @@ class CompanyController extends Controller
 
         $extension = explode('/', $company->avatar);
         $avatar = end($extension);
-        Storage::disk('public')->delete('/avatars/' . $avatar);
+        Storage::disk('public')->delete('/avatars/'.$avatar);
         $company->forceDelete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => 'ID:' . $company->id . ' ' . $company->name . __('toast.has_been_deleted'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => 'ID:'.$company->id.' '.$company->name.__('toast.has_been_deleted'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkForceDelete(Request $request)
@@ -189,38 +191,40 @@ class CompanyController extends Controller
         foreach ($companies as $company) {
             $extension = explode('/', $company->avatar);
             $avatar = end($extension);
-            Storage::disk('public')->delete('/avatars/' . $avatar);
+            Storage::disk('public')->delete('/avatars/'.$avatar);
         }
 
-
         Company::withTrashed()->whereIn('id', $ids)->forceDelete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.has_been_deleted'),
-                                    'count' => count($ids)
-                                ]);
+            'success' => true,
+            'message' => __('toast.has_been_deleted'),
+            'count' => count($ids),
+        ]);
     }
 
     public function restore($id)
     {
         $company = $this->companyRepository->onlyTrashed($id);
         $company->restore();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => 'ID:' . $company->id . ' ' . $company->name . __('toast.has_been_restored'),
-                                    'code' => 200
-                                ]);
+            'success' => true,
+            'message' => 'ID:'.$company->id.' '.$company->name.__('toast.has_been_restored'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkRestore(Request $request)
     {
         $ids = $request->input('ids', []);
         Company::onlyTrashed()->whereIn('id', $ids)->restore();
+
         return response()->json([
-                                    'success' => true,
-                                    'code' => 200,
-                                    'message' => 'Companies restored'
-                                ]);
+            'success' => true,
+            'code' => 200,
+            'message' => 'Companies restored',
+        ]);
     }
 
     private function getCountries()
@@ -237,10 +241,9 @@ class CompanyController extends Controller
             return response()->json(['success' => true, 'data' => $meta]);
         } catch (Exception $e) {
             return response()->json([
-                                        'success' => false,
-                                        'message' => $e->getMessage(),
-                                    ], 400);
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
         }
     }
-
 }

@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Storage;
 
 trait HasAvatarUrl
 {
-
     protected function initializeHasAvatarUrl(): void
     {
         $this->appends[] = 'avatar_url';

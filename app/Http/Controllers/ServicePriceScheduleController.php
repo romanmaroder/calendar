@@ -15,9 +15,9 @@ class ServicePriceScheduleController extends Controller
     public function store(Request $request, int $serviceId): RedirectResponse
     {
         $validated = $request->validate([
-                                            'price'          => ['required', 'numeric', 'min:0'],
-                                            'effective_from' => ['required', 'date', 'after:today'],
-                                        ]);
+            'price' => ['required', 'numeric', 'min:0'],
+            'effective_from' => ['required', 'date', 'after:today'],
+        ]);
 
         $validated['service_id'] = $serviceId;
 

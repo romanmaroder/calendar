@@ -17,7 +17,7 @@ class AvatarService
     /** Относительный путь для БД */
     public function path(string $filename): string
     {
-        return self::DIR . '/' . $filename;
+        return self::DIR.'/'.$filename;
     }
 
     /** Готовый URL для ответа API */

@@ -7,7 +7,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentCompanyRepository implements Contracts\CompanyRepositoryInterface
 {
-
     public function findCompany($id): ?Company
     {
         return Company::find($id);
@@ -16,10 +15,10 @@ class EloquentCompanyRepository implements Contracts\CompanyRepositoryInterface
     public function findWithCountryInfo(int $id): ?Company
     {
         return Company::with([
-                                 'country' => function ($query) {
-                                     $query->select('id', 'name', 'phone_mask', 'phone_regex');
-                                 }
-                             ])
+            'country' => function ($query) {
+                $query->select('id', 'name', 'phone_mask', 'phone_regex');
+            },
+        ])
             ->withCount('branches')
             ->findOrFail($id);
     }
@@ -27,17 +26,17 @@ class EloquentCompanyRepository implements Contracts\CompanyRepositoryInterface
     public function findWithTrashedAndBranchesInfo(int $id): ?Company
     {
         return Company::withTrashed()->with([
-                                                'branches' => function ($query) {
-                                                    $query->select(
-                                                        'id',
-                                                        'name',
-                                                        'phone',
-                                                        'contact',
-                                                        'created_at',
-                                                        'company_id'
-                                                    );
-                                                }
-                                            ])->select(
+            'branches' => function ($query) {
+                $query->select(
+                    'id',
+                    'name',
+                    'phone',
+                    'contact',
+                    'created_at',
+                    'company_id'
+                );
+            },
+        ])->select(
             'id',
             'name',
             'phone',
@@ -83,6 +82,4 @@ class EloquentCompanyRepository implements Contracts\CompanyRepositoryInterface
     {
         return Company::onlyTrashed()->findOrFail($id);
     }
-
-
 }

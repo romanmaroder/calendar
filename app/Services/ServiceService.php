@@ -15,8 +15,7 @@ readonly class ServiceService
         private ServiceRepositoryInterface $serviceRepo,
         private ServicePriceHistoryRepositoryInterface $historyRepo,
         private UserMasterServiceRepositoryInterface $masterServiceRepo
-    ) {
-    }
+    ) {}
 
     public function list(): Collection
     {
@@ -36,7 +35,6 @@ readonly class ServiceService
     /**
      * Создание услуги + запись первой цены в историю.
      */
-
     public function create(array $data): Service
     {
         // 1. Вырезаем changed_by из данных для репозитория (массовое присваивание)
@@ -50,11 +48,11 @@ readonly class ServiceService
         $price = $data['price'] ?? $service->price;
 
         $this->historyRepo->create([
-                                       'service_id' => $service->id,
-                                       'price'      => (float)$price,
-                                       'changed_at' => now(),
-                                       'changed_by' => $data['changed_by'] ?? null,
-                                   ]);
+            'service_id' => $service->id,
+            'price' => (float) $price,
+            'changed_at' => now(),
+            'changed_by' => $data['changed_by'] ?? null,
+        ]);
 
         return $service;
     }
@@ -63,16 +61,15 @@ readonly class ServiceService
      * Обновление услуги.
      * Если цена изменилась — записываем в историю.
      */
-
     public function update(int $id, array $data): Service
     {
         $service = $this->serviceRepo->find($id);
-        if (!$service) {
+        if (! $service) {
             throw new \Exception("Service not found with id: $id");
         }
 
-        $oldPrice = (float)$service->price;
-        $newPrice = isset($data['price']) ? (float)$data['price'] : $oldPrice;
+        $oldPrice = (float) $service->price;
+        $newPrice = isset($data['price']) ? (float) $data['price'] : $oldPrice;
 
         // 1. Исключаем changed_by для обновления через репозиторий
         $massData = Arr::except($data, ['changed_by']);
@@ -80,15 +77,14 @@ readonly class ServiceService
         // 2. Обновляем модель через репозиторий
         $updated = $this->serviceRepo->update($id, $massData);
 
-
         // 3. Записываем в историю только если цена реально изменилась
         if ($newPrice !== $oldPrice) {
             $this->historyRepo->create([
-                                           'service_id' => $id,
-                                           'price'      => $newPrice,
-                                           'changed_at' => now(),
-                                           'changed_by' => $data['changed_by'] ?? null,
-                                       ]);
+                'service_id' => $id,
+                'price' => $newPrice,
+                'changed_at' => now(),
+                'changed_by' => $data['changed_by'] ?? null,
+            ]);
         }
 
         return $updated;
@@ -113,7 +109,7 @@ readonly class ServiceService
      * - price_type, price_value — если запись есть
      * - master_price — итоговая цена мастера (базовая или рассчитанная)
      *
-     * @param int $userId ID мастера
+     * @param  int  $userId  ID мастера
      * @return array Массив услуг с ценами
      */
     public function listWithMasterPricing(int $userId): array
@@ -128,21 +124,21 @@ readonly class ServiceService
         $result = [];
 
         foreach ($services as $service) {
-            $basePrice = (float)$service->price;
+            $basePrice = (float) $service->price;
 
             // Есть ли индивидуальная запись для этой услуги?
             $masterRecord = $masterServices->get($service->id);
 
             if ($masterRecord) {
                 $priceType = $masterRecord->price_type;
-                $priceValue = (float)$masterRecord->price_value;
+                $priceValue = (float) $masterRecord->price_value;
 
                 // Считаем итоговую цену мастера
                 $masterPrice = match ($priceType) {
-                    'fixed'   => $priceValue,
+                    'fixed' => $priceValue,
                     'percent' => round($basePrice * ($priceValue / 100), 2),
-                    'amount'  => round($basePrice + $priceValue, 2),
-                    default   => $basePrice, // 'base'
+                    'amount' => round($basePrice + $priceValue, 2),
+                    default => $basePrice, // 'base'
                 };
 
                 $hasCustom = $priceType !== 'base';

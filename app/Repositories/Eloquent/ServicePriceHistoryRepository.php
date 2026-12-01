@@ -7,7 +7,6 @@ use App\Repositories\Contracts\ServicePriceHistoryRepositoryInterface;
 
 class ServicePriceHistoryRepository implements ServicePriceHistoryRepositoryInterface
 {
-
     public function create(array $data)
     {
         return ServicePriceHistory::create($data);

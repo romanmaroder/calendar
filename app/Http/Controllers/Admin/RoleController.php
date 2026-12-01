@@ -13,11 +13,9 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-
     public function __construct(
         private readonly RoleService $roleService,
-    ) {
-    }
+    ) {}
 
     public function index()
     {
@@ -32,16 +30,17 @@ class RoleController extends Controller
                 'total' => $roles->total(),
             ],
             'permissions' => $permissions->toArray(),
-            'translations'=> TranslationService::forRolesPage()
+            'translations' => TranslationService::forRolesPage(),
         ]);
     }
 
     public function create()
     {
         $permissions = Permission::all();
+
         return Inertia::render('admin/Role/Create', [
             'permissions' => $permissions->toArray(),
-            'translations'=> TranslationService::forRolesCreatePage()
+            'translations' => TranslationService::forRolesCreatePage(),
         ]);
     }
 
@@ -57,12 +56,11 @@ class RoleController extends Controller
         $permissions = Permission::all();
         $assignedPermissions = $role->permissions->pluck('id')->toArray();
 
-
         return Inertia::render('admin/Role/Edit', [
             'role' => $role->toArray(),
             'assignedPermissions' => $assignedPermissions,
             'permissions' => $permissions->toArray(),
-            'translations'=> TranslationService::forRolesUpdatePage()
+            'translations' => TranslationService::forRolesUpdatePage(),
         ]);
     }
 
@@ -73,14 +71,12 @@ class RoleController extends Controller
         return redirect()->route('admin.roles.index')->with('success', 'Роль обновлена');
     }
 
-    public function show()
-    {
-        
-    }
-    
+    public function show() {}
+
     public function destroy(Role $role)
     {
         $role->delete();
+
         return back()->with('success', 'Роль удалена');
     }
 }

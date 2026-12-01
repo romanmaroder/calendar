@@ -20,7 +20,6 @@ class Service extends Model
         'is_active',
     ];
 
-
     /**
      * Услуга принадлежит группе (Маникюр, Педикюр и т.д.).
      */
@@ -37,7 +36,6 @@ class Service extends Model
         return $this->belongsTo(UserMasterService::class, 'service_id');
     }
 
-
     /**
      * История изменения цен.
      */
@@ -46,7 +44,6 @@ class Service extends Model
         return $this->belongsTo(ServicePriceHistory::class, 'service_id');
     }
 
-
     /**
      * Скидки, привязанные к этой услуге.
      */
@@ -54,7 +51,6 @@ class Service extends Model
     {
         return $this->belongsTo(Discount::class, 'service_id');
     }
-
 
     /**
      * Скоуп: только активные услуги.
@@ -75,8 +71,8 @@ class Service extends Model
     protected function casts(): array
     {
         return [
-            'price'       => 'decimal:2',
-            'sort_order'  => 'integer',
+            'price' => 'decimal:2',
+            'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
     }

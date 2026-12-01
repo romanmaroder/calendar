@@ -8,7 +8,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentClientRepository implements Contracts\ClientRepositoryInterface
 {
-
     public function find(int $id): ?Client
     {
         return Client::findOrFail($id);

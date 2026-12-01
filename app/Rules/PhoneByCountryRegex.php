@@ -2,7 +2,6 @@
 
 namespace App\Rules;
 
-use App\Models\Company\Company;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\DB;
@@ -10,18 +9,12 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 
 class PhoneByCountryRegex implements ValidationRule
 {
-
-    public function __construct(protected string $countryId)
-    {
-
-    }
+    public function __construct(protected string $countryId) {}
 
     /**
      * Run the validation rule.
      *
-     * @param string $attribute
-     * @param mixed $value
-     * @param Closure(string, ?string=): PotentiallyTranslatedString $fail
+     * @param  Closure(string, ?string=): PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -33,13 +26,15 @@ class PhoneByCountryRegex implements ValidationRule
             ->where('id', $this->countryId)
             ->first();
 
-        if (!$country) {
+        if (! $country) {
             $fail('Для выбранной страны не найдена запись в базе данных.');
+
             return;
         }
 
         if (empty($country->phone_regex)) {
-            $fail('Для страны ' . ($country->name ?? 'неизвестной') . ' не задан шаблон валидации телефона.');
+            $fail('Для страны '.($country->name ?? 'неизвестной').' не задан шаблон валидации телефона.');
+
             return;
         }
 
@@ -48,13 +43,14 @@ class PhoneByCountryRegex implements ValidationRule
 
         $pattern = $country->phone_regex;
         if ($pattern[0] !== '/') {
-            $pattern = '/' . $pattern . '/';
+            $pattern = '/'.$pattern.'/';
         }
 
         $matches = preg_match($pattern, $inputValue);
 
         if ($matches === false) {
-            $fail('Ошибка в шаблоне валидации для страны ' . $country->name);
+            $fail('Ошибка в шаблоне валидации для страны '.$country->name);
+
             return;
         }
 
@@ -62,5 +58,4 @@ class PhoneByCountryRegex implements ValidationRule
             $fail("Номер телефона не соответствует формату для страны {$country->name}.");
         }
     }
-
 }

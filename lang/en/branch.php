@@ -8,6 +8,6 @@ return [
         'title' => 'Create branch',
     ],
     'update' => [
-        'title' => 'Update branch '
+        'title' => 'Update branch ',
     ],
 ];

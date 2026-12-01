@@ -24,8 +24,8 @@ class ClientService
 
         return $this->paginateRequest(
             query: $query,
-            sortableFields: ['id', 'name', 'email','phone', 'discount','prepayment', 'created_at'],
-            searchFields: ['id','name', 'surname', 'phone', 'email'], // Гибкие поля поиска
+            sortableFields: ['id', 'name', 'email', 'phone', 'discount', 'prepayment', 'created_at'],
+            searchFields: ['id', 'name', 'surname', 'phone', 'email'], // Гибкие поля поиска
             defaultSortField: 'created_at',
             defaultSortOrder: 'desc',
         );
@@ -55,7 +55,6 @@ class ClientService
         return $this->repository->bulkSoftDelete($ids);
     }
 
-
     public function bulkForceDelete(array $ids): int
     {
         return $this->repository->bulkForceDelete($ids);
@@ -66,7 +65,6 @@ class ClientService
         $client->restore();
     }
 
-
     public function forceDelete(Client $client): void
     {
         // Логика удаления файла аватара — тоже сюда или в отдельный AvatarService
@@ -76,5 +74,4 @@ class ClientService
 
         $client->forceDelete();
     }
-
 }

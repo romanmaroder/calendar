@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 return [
 
     /*
@@ -39,7 +41,7 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
-            'username'=>'phone'
+            'username' => 'phone',
         ],
     ],
 
@@ -63,7 +65,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         // 'users' => [

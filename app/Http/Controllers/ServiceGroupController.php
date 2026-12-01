@@ -24,21 +24,21 @@ class ServiceGroupController extends Controller
     {
         return Inertia::render('serviceGroups/Index', [
             'groups' => $this->groupService->listWithServices(),
-            'translations'=>TranslationService::forGroupPage()
+            'translations' => TranslationService::forGroupPage(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('serviceGroups/Create',[
-        'translations'=>TranslationService::forGroupCreatePage()]);
+        return Inertia::render('serviceGroups/Create', [
+            'translations' => TranslationService::forGroupCreatePage()]);
     }
 
     public function edit(int $id): Response
     {
         return Inertia::render('serviceGroups/Edit', [
             'group' => $this->groupService->find($id),
-            'translations'=>TranslationService::forGroupEditPage()
+            'translations' => TranslationService::forGroupEditPage(),
         ]);
     }
 
@@ -73,9 +73,9 @@ class ServiceGroupController extends Controller
             ->with('success', 'Категория удалена.');*/
         return response()->json([
             'success' => true,
-            'message'=>__('toast.category_removed'),
-            'code'=>200
-                                ]);
+            'message' => __('toast.category_removed'),
+            'code' => 200,
+        ]);
     }
 
     public function bulkForceDelete(Request $request)
@@ -83,10 +83,11 @@ class ServiceGroupController extends Controller
         $ids = $request->input('ids', []);
 
         ServiceGroup::whereIn('id', $ids)->forceDelete();
+
         return response()->json([
-                                    'success' => true,
-                                    'message' => __('toast.categories_removed'),
-                                    'count' => count($ids)
-                                ]);
+            'success' => true,
+            'message' => __('toast.categories_removed'),
+            'count' => count($ids),
+        ]);
     }
 }

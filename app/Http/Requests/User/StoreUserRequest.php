@@ -4,7 +4,6 @@ namespace App\Http\Requests\User;
 
 use App\Models\Country\Country;
 use App\Models\User;
-use App\Rules\PhoneByCountryRegex;
 use App\Services\PhoneContextService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,7 +12,6 @@ use Illuminate\Validation\ValidationException;
 
 class StoreUserRequest extends FormRequest
 {
-
     protected ?Country $country = null;
 
     /**
@@ -28,21 +26,20 @@ class StoreUserRequest extends FormRequest
     {
         $branchId = $this->input('branch_id');
 
-        if (!$branchId) {
+        if (! $branchId) {
             throw ValidationException::withMessages([
-                                                        'branch_id' => 'Поле Филиал обязательно для заполнения.',
-                                                    ]);
+                'branch_id' => 'Поле Филиал обязательно для заполнения.',
+            ]);
         }
 
         $this->country = PhoneContextService::getCountryByBranchId($branchId);
 
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'branch_id' => 'Страна у указанного филиала не найдена.',
-                                                    ]);
+                'branch_id' => 'Страна у указанного филиала не найдена.',
+            ]);
         }
     }
-
 
     /**
      * Get the validation rules that apply to the request.
@@ -58,15 +55,15 @@ class StoreUserRequest extends FormRequest
             'middleName' => 'nullable|string|max:255',
             'comment' => 'nullable|string|max:255',
             'birthday' => 'nullable|string',
-            'email' => ['nullable','string','lowercase','email','max:255',
-                Rule::unique(User::class)->ignore($this->user)
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255',
+                Rule::unique(User::class)->ignore($this->user),
             ],
             'branch_id' => 'required|integer',
-            //'password' => 'nullable|string|min:8',
-            'phone' =>array_merge(PhoneContextService::rulesForCountry($this->country),[Rule::unique(User::class)
+            // 'password' => 'nullable|string|min:8',
+            'phone' => array_merge(PhoneContextService::rulesForCountry($this->country), [Rule::unique(User::class)
                 ->ignore($this->user)]),
             'role_ids' => ['sometimes', 'array'],
-            'role_ids.*' => ['integer','exists:roles,id'],
+            'role_ids.*' => ['integer', 'exists:roles,id'],
         ];
     }
 

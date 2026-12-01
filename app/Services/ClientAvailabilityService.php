@@ -11,10 +11,12 @@ readonly class ClientAvailabilityService
     public function __construct(
         private ClientAvailabilityRepositoryInterface $availabilityRepo
     ) {}
+
     public function list(): Collection
     {
         return $this->availabilityRepo->all();
     }
+
     public function listByClient(int $clientId): Collection
     {
         return $this->availabilityRepo->getByClient($clientId);
@@ -44,5 +46,4 @@ readonly class ClientAvailabilityService
     {
         $this->availabilityRepo->bulkDelete($ids);
     }
-
 }

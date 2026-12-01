@@ -19,13 +19,14 @@ class BranchFactory extends Factory
     public function definition(): array
     {
         $country = Country::first();
+
         return [
             'name' => $this->faker->company(),
             'phone' => $country->generatePhoneNumber(),
             'description' => $this->faker->realText(10),
-            'contact'=>$this->faker->address(),
+            'contact' => $this->faker->address(),
             'avatar' => null,
-            'status'=>$this->faker->boolean(100),
+            'status' => $this->faker->boolean(100),
             'company_id' => $this->faker->numberBetween(1, 1),
         ];
     }

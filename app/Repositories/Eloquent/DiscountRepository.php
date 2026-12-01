@@ -8,7 +8,6 @@ use Carbon\Carbon;
 
 class DiscountRepository implements DiscountRepositoryInterface
 {
-
     public function all()
     {
         return Discount::with(['service', 'group', 'user'])->get();
@@ -28,6 +27,7 @@ class DiscountRepository implements DiscountRepositoryInterface
     {
         $discount = Discount::findOrFail($id);
         $discount->update($data);
+
         return $discount->fresh();
     }
 

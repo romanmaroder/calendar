@@ -18,15 +18,18 @@ use Illuminate\Support\Str;
 class AvatarController extends Controller
 {
     private const DISK = 'public';
+
     private const DIR = 'avatars';
+
     private const MAX_SIZE = 5 * 1024 * 1024; // 5 МБ
+
     private const ALLOWED_TYPES = ['jpg', 'jpeg', 'png', 'webp'];
 
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-                                            'fileInput' => ['required', 'string'],
-                                        ]);
+            'fileInput' => ['required', 'string'],
+        ]);
 
         $type = $this->detectType($validated['fileInput']);
 
@@ -44,23 +47,23 @@ class AvatarController extends Controller
             return $this->error('Файл слишком большой (максимум 5 МБ)');
         }
 
-        $filePath = self::DIR . '/' . Str::uuid()->toString() . '.'
-            . ($type === 'jpeg' ? 'jpg' : $type);
+        $filePath = self::DIR.'/'.Str::uuid()->toString().'.'
+            .($type === 'jpeg' ? 'jpg' : $type);
 
         Storage::disk(self::DISK)->put($filePath, $imageData);
 
         return response()->json([
-                                    'success' => true,
-                                    'url' => Storage::disk(self::DISK)->url($filePath),
-                                    'path' => $filePath,
-                                ]);
+            'success' => true,
+            'url' => Storage::disk(self::DISK)->url($filePath),
+            'path' => $filePath,
+        ]);
     }
 
     public function destroy(Request $request): JsonResponse
     {
         $validated = $request->validate([
-                                            'path' => ['required', 'string'],
-                                        ]);
+            'path' => ['required', 'string'],
+        ]);
 
         $path = $this->normalizePath($validated['path']);
 
@@ -68,16 +71,16 @@ class AvatarController extends Controller
             return $this->error('Invalid path', 422);
         }
 
-        if (!Storage::disk(self::DISK)->exists($path)) {
+        if (! Storage::disk(self::DISK)->exists($path)) {
             return response()->json(['message' => 'File not found'], 404);
         }
 
         Storage::disk(self::DISK)->delete($path);
 
         return response()->json([
-                                    'success' => true,
-                                    'message' => 'Avatar deleted successfully',
-                                ]);
+            'success' => true,
+            'message' => 'Avatar deleted successfully',
+        ]);
     }
 
     /**
@@ -86,7 +89,7 @@ class AvatarController extends Controller
      */
     private function detectType(string $dataUrl): ?string
     {
-        if (!preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $matches)) {
+        if (! preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $matches)) {
             return null;
         }
 
@@ -120,7 +123,7 @@ class AvatarController extends Controller
 
         $path = ltrim($path, '/');
 
-        if (!str_starts_with($path, self::DIR . '/') || str_contains($path, '..')) {
+        if (! str_starts_with($path, self::DIR.'/') || str_contains($path, '..')) {
             return null;
         }
 

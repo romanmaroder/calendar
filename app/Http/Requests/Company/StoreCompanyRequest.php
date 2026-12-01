@@ -21,25 +21,25 @@ class StoreCompanyRequest extends FormRequest
     {
         $countryId = $this->input('country_id');
 
-        if (!$countryId) {
+        if (! $countryId) {
             throw ValidationException::withMessages([
-                                                        'country_id' => 'Поле Страна обязательно для заполнения.',
-                                                    ]);
+                'country_id' => 'Поле Страна обязательно для заполнения.',
+            ]);
         }
 
         $this->country = PhoneContextService::getCountryForCompany($countryId);
 
-        if (!$this->country) {
+        if (! $this->country) {
             throw ValidationException::withMessages([
-                                                        'country_id' => 'Указанная страна не найдена.',
-                                                    ]);
+                'country_id' => 'Указанная страна не найдена.',
+            ]);
         }
 
         // Проверка на наличие другой основной компании — именно здесь
         if ($this->boolean('is_primary') && Company::where('is_primary', true)->exists()) {
             throw ValidationException::withMessages([
-                                                        'is_primary' => 'Сначала удалите или снимите флаг "Основная" с существующей компании.',
-                                                    ]);
+                'is_primary' => 'Сначала удалите или снимите флаг "Основная" с существующей компании.',
+            ]);
         }
     }
 
@@ -53,7 +53,7 @@ class StoreCompanyRequest extends FormRequest
             'info' => 'nullable|string|max:500',
             'avatar' => 'nullable|string',
             'is_primary' => 'nullable|boolean',
-            'phone'=>PhoneContextService::rulesForCountry($this->country),
+            'phone' => PhoneContextService::rulesForCountry($this->country),
         ];
     }
 }

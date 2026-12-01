@@ -17,6 +17,7 @@ class ClientAvailability extends Model
         'start_time',
         'end_time',
     ];
+
     protected $appends = ['day_name'];
 
     /**
@@ -26,7 +27,6 @@ class ClientAvailability extends Model
     {
         return $this->belongsTo(Client::class, 'client_id');
     }
-
 
     /**
      * Человекочитаемое название дня недели.
@@ -48,9 +48,9 @@ class ClientAvailability extends Model
     }
 
     protected $casts = [
-        'day_of_week'         => 'integer',
-        'booking_lead_weeks'  => 'integer',
-        'start_time'          => 'datetime:H:i',
-        'end_time'            => 'datetime:H:i',
+        'day_of_week' => 'integer',
+        'booking_lead_weeks' => 'integer',
+        'start_time' => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
     ];
 }

@@ -15,6 +15,7 @@ class ClientAvailabilityRepository implements ClientAvailabilityRepositoryInterf
             ->orderBy('day_of_week')
             ->get();
     }
+
     public function find(int $id)
     {
         return ClientAvailability::findOrFail($id);
@@ -29,6 +30,7 @@ class ClientAvailabilityRepository implements ClientAvailabilityRepositoryInterf
     {
         $record = ClientAvailability::findOrFail($id);
         $record->update($data);
+
         return $record->fresh();
     }
 
@@ -45,8 +47,8 @@ class ClientAvailabilityRepository implements ClientAvailabilityRepositoryInterf
     public function getByClient(int $clientId)
     {
         return ClientAvailability::with([
-                                            'client' => fn($q) => $q->select('id', 'name', 'surname')
-                                        ])->where('client_id', $clientId)
+            'client' => fn ($q) => $q->select('id', 'name', 'surname'),
+        ])->where('client_id', $clientId)
             ->orderBy('day_of_week')
             ->get();
     }

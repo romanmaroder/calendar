@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\{PriceCalculationController};
+use App\Http\Controllers\Api\PriceCalculationController;
 use App\Http\Controllers\API\V1\ClientController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,8 +13,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('price/calculate', [PriceCalculationController::class, 'calculate']);
 
 });
-
-
 
 Route::middleware('auth:sanctum')->prefix('v1')->name('api.')->group(function () {
     Route::delete('clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
@@ -40,5 +38,3 @@ Route::middleware('auth:sanctum')->prefix('v1')->name('api.')->group(function ()
     Route::delete('clients/force-bulk', [ClientController::class, 'bulkForceDestroy'])->name('clients.forceDestroyBulk');
     Route::apiResource('clients', ClientController::class)->except(['destroy']);
 });
-
-

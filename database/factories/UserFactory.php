@@ -6,14 +6,12 @@ use App\Models\Branch\Branch;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use Random\RandomException;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-
     protected bool $isAdmin = false;
 
     /**
@@ -21,7 +19,6 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
-
     public function definition(): array
     {
         $branch = Branch::with('company.country')->first();
@@ -31,15 +28,13 @@ class UserFactory extends Factory
                 'surname' => 'Admin',
                 'email' => 'admin@admin.com',
                 'password' => \Hash::make('admin'),
-                //'phone' => $branch->company->country->generatePhoneNumber(),
+                // 'phone' => $branch->company->country->generatePhoneNumber(),
                 'phone' => '+7(949)111 11 11',
                 'branch_id' => $branch->id,
                 'email_verified_at' => now(),
                 'remember_token' => Str::random(10),
             ];
         }
-
-
 
         return [
             'name' => $this->faker->firstName,
@@ -57,12 +52,13 @@ class UserFactory extends Factory
     public function admin(): static
     {
         $this->isAdmin = true;
+
         return $this;
     }
 
     public function unverified(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
     }
@@ -70,7 +66,7 @@ class UserFactory extends Factory
     public function temporaryEmail(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email' => 'user' .random_int(1, 5000) . '@admincreate.com',
+            'email' => 'user'.random_int(1, 5000).'@admincreate.com',
         ]);
     }
 

@@ -8,7 +8,7 @@ return [
             'id' => 'ID',
             'name' => 'Name',
             'guard' => 'Guard',
-            'actions' => 'Actions'
+            'actions' => 'Actions',
         ],
     ],
     'create' => [
@@ -20,7 +20,7 @@ return [
         'toast' => [
             'create' => 'Create',
             'update' => 'Update',
-        ]
+        ],
     ],
     'update' => [
         'title' => 'Update permission',
@@ -28,6 +28,6 @@ return [
         'toast' => [
             'create' => 'Permission create',
             'update' => 'Permission update',
-        ]
+        ],
     ],
 ];

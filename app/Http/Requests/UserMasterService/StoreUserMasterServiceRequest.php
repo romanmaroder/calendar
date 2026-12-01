@@ -21,7 +21,7 @@ class StoreUserMasterServiceRequest extends FormRequest
         ];
     }
 
-//TODO перевод
+    // TODO перевод
     public function messages(): array
     {
         return [
@@ -36,12 +36,12 @@ class StoreUserMasterServiceRequest extends FormRequest
         ];
     }
 
-//TODO перевод
+    // TODO перевод
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
             $priceType = $this->input('price_type');
-            $priceValue = (float)$this->input('price_value');
+            $priceValue = (float) $this->input('price_value');
 
             // fixed и percent не могут быть отрицательными
             if (in_array($priceType, ['fixed', 'percent']) && $priceValue < 0) {

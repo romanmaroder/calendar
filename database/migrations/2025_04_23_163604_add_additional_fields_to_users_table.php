@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('surname')->nullable()->after('name');
             $table->string('middleName')->nullable()->after('surname');
             $table->string('phone')->unique()->after('middleName');
-            $table->string('comment',1000)->nullable()->after('phone');
+            $table->string('comment', 1000)->nullable()->after('phone');
             $table->date('birthday')->nullable()->after('comment');
             $table->string('avatar')->nullable()->after('birthday');
             $table->boolean('requires_password_change')->default(false)->after('password');
@@ -29,12 +29,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-           $table->dropColumn('surname');
-           $table->dropColumn('middleName');
-           $table->dropColumn('phone');
-           $table->dropColumn('comment');
-           $table->dropColumn('birthday');
-           $table->dropColumn('avatar');
+            $table->dropColumn('surname');
+            $table->dropColumn('middleName');
+            $table->dropColumn('phone');
+            $table->dropColumn('comment');
+            $table->dropColumn('birthday');
+            $table->dropColumn('avatar');
         });
         Schema::table('users', function (Blueprint $table) {
             $table->dropSoftDeletes();

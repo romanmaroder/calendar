@@ -41,8 +41,8 @@ class AppServiceProvider extends ServiceProvider
                 $app->make(UserRepositoryInterface::class)
             );
         });
-        $this->app->bind(BranchRepositoryInterface::class,EloquentBranchRepository::class);
-        $this->app->bind(CompanyRepositoryInterface::class,EloquentCompanyRepository::class);
+        $this->app->bind(BranchRepositoryInterface::class, EloquentBranchRepository::class);
+        $this->app->bind(CompanyRepositoryInterface::class, EloquentCompanyRepository::class);
         $this->app->bind(
             ServiceGroupRepositoryInterface::class,
             ServiceGroupRepository::class

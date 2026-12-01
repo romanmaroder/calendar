@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Upload;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UploadAvatarRequest extends FormRequest
@@ -17,14 +18,14 @@ class UploadAvatarRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'avatar' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'name' => 'nullable|string|max:255',
-            'id'   =>  'nullable|integer'
+            'id' => 'nullable|integer',
         ];
     }
 }

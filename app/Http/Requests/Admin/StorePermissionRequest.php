@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Spatie\Permission\Models\Permission;
 
 class StorePermissionRequest extends FormRequest
 {
@@ -28,7 +27,7 @@ class StorePermissionRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-                         'guard_name' => 'web', // можно вынести в конфиг или передавать из формы
-                     ]);
+            'guard_name' => 'web', // можно вынести в конфиг или передавать из формы
+        ]);
     }
 }

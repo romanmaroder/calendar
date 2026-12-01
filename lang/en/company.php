@@ -8,6 +8,6 @@ return [
         'title' => 'Create company',
     ],
     'update' => [
-        'title' => 'Update company '
+        'title' => 'Update company ',
     ],
 ];

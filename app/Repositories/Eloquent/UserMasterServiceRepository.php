@@ -7,7 +7,6 @@ use App\Repositories\Contracts\UserMasterServiceRepositoryInterface;
 
 class UserMasterServiceRepository implements UserMasterServiceRepositoryInterface
 {
-
     public function find(int $id)
     {
         return UserMasterService::with(['user', 'service'])->findOrFail($id);
@@ -22,6 +21,7 @@ class UserMasterServiceRepository implements UserMasterServiceRepositoryInterfac
     {
         $record = UserMasterService::findOrFail($id);
         $record->update($data);
+
         return $record->fresh();
     }
 

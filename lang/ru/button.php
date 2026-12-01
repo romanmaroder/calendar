@@ -1,22 +1,22 @@
 <?php
 
-return[
+return [
     'save' => 'Сохранить',
     'saved' => 'Сохранено.',
-    'saving'=>'Сохранение...',
+    'saving' => 'Сохранение...',
     'save_password' => 'Сохранить пароль',
     'cancel' => 'Отмена',
     'delete' => 'Удалить',
     'delete_account' => 'Удалить аккаунт',
     'edit' => 'Редактировать',
-    'update'=>'Обновить',
+    'update' => 'Обновить',
     'create' => 'Создать',
     'create_account' => 'Создать аккаунт',
     'back' => 'Назад',
     'confirm' => 'Подтвердить',
-    'reset_password'=>'Сброс пароля',
-    'reset'=>'Сброс',
-    'restore'=>'Восстановить',
+    'reset_password' => 'Сброс пароля',
+    'reset' => 'Сброс',
+    'restore' => 'Восстановить',
     'close' => 'Закрыть',
-    'unsubscribe'=>' Отписать'
+    'unsubscribe' => ' Отписать',
 ];

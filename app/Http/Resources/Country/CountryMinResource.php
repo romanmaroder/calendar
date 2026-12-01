@@ -13,9 +13,9 @@ class CountryMinResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->when(!empty($this->name),$this->name),
-            'phone_regex' => $this->when(!empty($this->phone_regex),$this->phone_regex),
-            'phone_mask' => $this->when(!empty($this->phone_mask),$this->phone_mask),
+            'name' => $this->when(! empty($this->name), $this->name),
+            'phone_regex' => $this->when(! empty($this->phone_regex), $this->phone_regex),
+            'phone_mask' => $this->when(! empty($this->phone_mask), $this->phone_mask),
         ];
     }
 }

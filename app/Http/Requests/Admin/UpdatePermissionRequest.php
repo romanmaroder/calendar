@@ -22,7 +22,7 @@ class UpdatePermissionRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                'unique:permissions,name,' . $permission->id,
+                'unique:permissions,name,'.$permission->id,
             ],
         ];
     }
