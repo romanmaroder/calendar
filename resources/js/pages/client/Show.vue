@@ -1,44 +1,41 @@
+<!-- Страница просмотра клиента: крошки с учётом архива,
+     прокидывание переводов и флага архивности в дочерние компоненты. -->
 <script setup lang="ts">
 import ClientProfile from '@/components/client/profile/ClientProfile.vue';
 import { getFullname } from '@/composables/useFullname';
 import Layout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem, Client } from '@/types';
+import type { BreadcrumbItem } from '@/types';
+import type { ClientShowPageProps } from '@/types/pages';
 import { Head } from '@inertiajs/vue3';
-import { computed, PropType, provide } from 'vue';
-import { ClientTranslations } from '@/types/translations';
+import { computed, provide } from 'vue';
 
-const props = defineProps({
-    client: {
-        type: Object as PropType<Client>,
-        required: true,
-    },
-    count: {
-        type: Number,
-    },
-    isDeleted: {
-        type: Boolean,
-    },
-    translations: {
-        type: Object as PropType<ClientTranslations>,
-        required: true,
-    },
-});
+const props = defineProps<ClientShowPageProps>();
 
-const title = computed(() => (props.isDeleted ? props.translations.label.archive : props.translations.clients));
-const href = computed(() => (props.isDeleted ? '/clients/archive' : '/clients'));
+// computed: если пропы придут обновлёнными (например, после удаления
+// клиента через only: ['client', 'isDeleted']), крошки и provide
+// не устареют — тот же контракт, что на Index/Create/Edit
+provide('translations', computed(() => props.translations));
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: title.value, href: href.value },
+// FIX: был provide('isDeleted', props.isDeleted) — сырым значением:
+// если проп когда-нибудь обновится (клиент удалён/восстановлен),
+// внуки останутся со старым флагом. Оборачиваем в computed
+provide('isDeleted', computed(() => props.isDeleted ?? false));
+
+const firstBreadcrumb = computed<BreadcrumbItem>(() =>
+    props.isDeleted
+        ? { title: props.translations.label.archive, href: '/clients/archive' }
+        : { title: props.translations.clients, href: '/clients' },
+);
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    firstBreadcrumb.value,
     { title: getFullname({ name: props.client.name, surname: props.client.surname }), href: '' },
-];
-
-provide('translations', props.translations);
-provide('isDeleted', props.isDeleted);
+]);
 </script>
 
 <template>
+    <Head :title="props.client.surname" />
     <Layout :breadcrumbs="breadcrumbs">
-        <Head :title="props.client.surname" />
-        <ClientProfile :client="client" />
+        <client-profile :client="client" />
     </Layout>
 </template>

@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, PropType } from 'vue';
+import { computed } from 'vue';
 import { Client } from '@/types';
 import { getFullname } from '@/composables/useFullname';
 import { getPhone } from '@/composables/utils/phone/usePhoneLink';
 import { getInitials } from '@/composables/useInitials';
 
-const props = defineProps({
-    client: { type: Object as PropType<Client | null> },
-});
+interface Props {
+    client?: Client | null;
+}
 
-const showAvatar = computed(() => props.client?.avatar && props.client?.avatar !== '');
+const props = defineProps<Props>();
+
+const showAvatar = computed(() => !!props.client?.avatar_url);
 </script>
 
 <template>
@@ -25,8 +27,8 @@ const showAvatar = computed(() => props.client?.avatar && props.client?.avatar !
                     />
                     <Image
                         v-else
-                        :src="client?.avatar"
-                        :alt="client?.avatar"
+                        :src="client?.avatar_url"
+                        :alt="client?.avatar_url"
                         preview
                         :pt="{
                             image: {
@@ -37,14 +39,7 @@ const showAvatar = computed(() => props.client?.avatar && props.client?.avatar !
                     <h3 class="text-center text-lg leading-tight font-bold">
                         {{ getFullname({ name: client?.name, middlename: client?.middleName, surname: client?.surname }) }}
                     </h3>
-                    <Button
-                        class="m-0! p-0!"
-                        as="a"
-                        variant="link"
-                        :label="client?.phone"
-                        :href="`tel:${getPhone(client?.phone)}`"
-                        rel="noopener"
-                    />
+                    <Button class="m-0! p-0!" as="a" variant="link" :label="client?.phone" :href="`tel:${getPhone(client?.phone)}`" rel="noopener" />
 
                     <Button
                         class="m-0! hidden! p-0! text-xs! font-medium! text-slate-500! md:block! dark:text-slate-300!"

@@ -26,5 +26,6 @@ return [
     'blacklist'=>'Blacklist',
     'prepayment'=>'Prepayment',
     'source'=>'Source',
-    'created_at'=>'Created at'
+    'created_at'=>'Created at',
+    'sort_order'=>'Sort order',
 ];

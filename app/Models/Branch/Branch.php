@@ -20,10 +20,10 @@ use Illuminate\Notifications\Notifiable;
  * @property string $phone
  * @property string $description
  * @property string $contact
+ * @property string|null $avatar
  * @property int $status
  * @property int $company_id
  * @property int|null $country_id
- * @property string|null $avatar
  * @property Collection|null $users
  */
 class Branch extends Model

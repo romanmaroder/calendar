@@ -1,29 +1,25 @@
 <script setup lang="ts">
 import FormClient from '@/components/client/FormClient.vue';
 import Layout from '@/layouts/AppLayout.vue';
-import { BreadcrumbItem, Client } from '@/types';
-import { ClientTranslations } from '@/types/translations';
+import { BreadcrumbItem } from '@/types';
+import type { ClientEditPageProps } from '@/types/pages';
 import { Head } from '@inertiajs/vue3';
-import { PropType, provide } from 'vue';
+import { computed, provide } from 'vue';
 
-const props = defineProps({
-    client: {
-        type: Object as PropType<Client>,
-        required: true,
-    },
-    translations: {
-        type: Object as PropType<ClientTranslations>,
-        required: true,
-    },
-});
+const props = defineProps<ClientEditPageProps>();
 
-
-const breadcrumbs: BreadcrumbItem[] = [
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.translations.clients, href: '/clients' },
-    { title: props.translations.title + props.client.surname, href: '' },
-];
+    { title: `${props.translations.title} ${props.client.surname}`.trim(), href: '' },
+]);
 
-provide('translations',props.translations);
+// computed: если translations когда-нибудь придут обновлённым пропом
+// (например, через only: ['translations']), ссылка не устареет —
+// тот же контракт, что и на Index
+provide(
+    'translations',
+    computed(() => props.translations),
+);
 </script>
 
 <template>

@@ -146,7 +146,7 @@ const onDeleteAvatar = () => {
 const cancel = () => {
     form.clearErrors();
     form.reset();
-    router.visit(route('branch.index'));
+    router.visit(route('branch.index'),{preserveScroll: true});
 };
 </script>
 

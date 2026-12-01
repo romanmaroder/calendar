@@ -5,4 +5,5 @@ return [
     'clients' => 'Clients',
     'roles' => 'Roles',
     'permissions' => 'Access rights',
+    'services' => 'Services',
 ];

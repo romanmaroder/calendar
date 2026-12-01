@@ -8,5 +8,8 @@ return [
     'roles' => 'Роли',
     'permissions' => 'Права доступа',
     'settings' => 'Настройки',
-    'logOut'=>'Выход'
+    'logOut'=>'Выход',
+    'categories'=>'Категории',
+    'services'=>'Услуги',
+    'price_list_master'=>'Прайс мастера'
 ];

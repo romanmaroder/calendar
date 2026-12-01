@@ -1,20 +1,22 @@
 import { Ref } from 'vue';
-import { Branch, Client, Company, type User } from '@/types';
+import { EntityWithId } from '@/types/entity';
 
-/*Совместно с Алиса ИИ*/
-export function useRows<T extends User | Client | Branch | Company>(rows?: Ref<T[]>, selectedRows?: Ref<T[]>): void {
-    // Проверяем, что оба аргумента переданы и не null
+/**
+ * Оптимистичное удаление строк из таблицы:
+ * убирает переданные строки (по id) из rows и очищает selection.
+ * Работает с любой сущностью, у которой есть id.
+ */
+export function useRows<T extends EntityWithId>(
+    rows?: Ref<T[]>,
+    selectedRows?: T[],
+): void {
     if (!rows || !selectedRows) {
         return;
     }
-    // Фильтруем rows: оставляем только те, которых нет в selectedRows
-    rows.value = rows.value.filter((row: T) => {
-        return !selectedRows.value.some((selectedRow: T) => {
-            // Сравниваем по id (надежнее, чем по объекту)
-            return selectedRow.id === row.id;
-        });
-    });
-    selectedRows.value = [];
+    rows.value = rows.value.filter(
+        (row) => !selectedRows.some((selectedRow) => selectedRow.id === row.id),
+    );
+    selectedRows.length = 0;
 }
 
 export function workingWithTableItems() {

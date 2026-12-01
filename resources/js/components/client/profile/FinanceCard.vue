@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject } from 'vue';
+import { ComputedRef, inject } from 'vue';
 import { ClientTranslations } from '@/types/translations';
 
 defineProps({
@@ -7,7 +7,7 @@ defineProps({
     title: { type: String,default: '' },
 });
 
-const translations = inject<ClientTranslations>('translations');
+const translations = inject<ComputedRef<ClientTranslations>>('translations');
 </script>
 
 <template><Card class="rounded-xl shadow-sm not-dark:!bg-gray-100">

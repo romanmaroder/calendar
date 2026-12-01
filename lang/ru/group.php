@@ -5,4 +5,5 @@ return [
     'clients' => 'Клиенты',
     'roles' => 'Администрирование',
     'permissions' => 'Права доступа',
+    'services'=>'Услуги'
 ];

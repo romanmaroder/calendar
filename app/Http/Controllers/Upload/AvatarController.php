@@ -3,82 +3,135 @@
 namespace App\Http\Controllers\Upload;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
+/**
+ * Загрузка и удаление аватаров.
+ *
+ * Файлы хранятся на публичном диске в каталоге avatars/ с UUID-именами.
+ * Оригинальное имя файла клиента не используется — в путь не попадает
+ * пользовательский ввод.
+ */
 class AvatarController extends Controller
 {
-    public function store(Request $request)
+    private const DISK = 'public';
+    private const DIR = 'avatars';
+    private const MAX_SIZE = 5 * 1024 * 1024; // 5 МБ
+    private const ALLOWED_TYPES = ['jpg', 'jpeg', 'png', 'webp'];
+
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
                                             'fileInput' => ['required', 'string'],
                                         ]);
 
-        try {
-            $base64String = $request->input('fileInput');
+        $type = $this->detectType($validated['fileInput']);
 
-            // 1. Парсим base64 и проверяем тип
-            if (!preg_match('/^data:image\/(\w+);base64,/', $base64String, $matches)) {
-                return response()->json(['error' => 'Неверный формат изображения'], 400);
-            }
-
-            $imageType = strtolower($matches[1]);
-            if (!in_array($imageType, ['jpg', 'jpeg', 'png', 'webp'])) {
-                return response()->json(['error' => 'Недопустимый тип файла'], 400);
-            }
-
-            // 2. Декодируем
-            $imageData = base64_decode(substr($base64String, strpos($base64String, ',') + 1));
-            if (!$imageData || strlen($imageData) > 5 * 1024 * 1024) {
-                return response()->json(['error' => 'Ошибка декодирования или файл слишком большой'], 400);
-            }
-
-            // 3. Генерируем имя и путь
-            $fileName = Str::uuid() . '.' . $imageType;
-            $filePath = 'avatars/' . $fileName;
-
-
-            // 4. Сохраняем файл
-            Storage::disk('public')->put($filePath, $imageData);
-
-            // 5. Возвращаем URL
-            return response()->json([
-                                        'success' => true,
-                                        'url' => Storage::url($filePath),
-                                        'path' => $filePath
-                                    ]);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+        if ($type === null) {
+            return $this->error('Неверный формат или недопустимый тип изображения');
         }
+
+        $imageData = $this->decodeBase64($validated['fileInput']);
+
+        if ($imageData === null) {
+            return $this->error('Неверный формат изображения');
+        }
+
+        if (strlen($imageData) > self::MAX_SIZE) {
+            return $this->error('Файл слишком большой (максимум 5 МБ)');
+        }
+
+        $filePath = self::DIR . '/' . Str::uuid()->toString() . '.'
+            . ($type === 'jpeg' ? 'jpg' : $type);
+
+        Storage::disk(self::DISK)->put($filePath, $imageData);
+
+        return response()->json([
+                                    'success' => true,
+                                    'url' => Storage::disk(self::DISK)->url($filePath),
+                                    'path' => $filePath,
+                                ]);
     }
 
-    public function destroy(Request $request)
+    public function destroy(Request $request): JsonResponse
     {
         $validated = $request->validate([
                                             'path' => ['required', 'string'],
                                         ]);
 
-        try {
-            $path = $validated['path'];
+        $path = $this->normalizePath($validated['path']);
 
-            if (!$path) {
-                return response()->json(['message' => 'Path is required'], 400);
-            }
-
-            // 4. Удаляем файл
-            if (Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-                return response()->json([
-                                            'success' => true,
-                                            'code' => 200,
-                                            'message' => 'Avatar deleted successfully'
-                                        ]);
-            } else {
-                return response()->json(['message' => 'File not found'], 404);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+        if ($path === null) {
+            return $this->error('Invalid path', 422);
         }
+
+        if (!Storage::disk(self::DISK)->exists($path)) {
+            return response()->json(['message' => 'File not found'], 404);
+        }
+
+        Storage::disk(self::DISK)->delete($path);
+
+        return response()->json([
+                                    'success' => true,
+                                    'message' => 'Avatar deleted successfully',
+                                ]);
+    }
+
+    /**
+     * Извлекает и проверяет MIME-тип из data URL по белому списку.
+     * null — формат не распознан или тип не разрешён.
+     */
+    private function detectType(string $dataUrl): ?string
+    {
+        if (!preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $matches)) {
+            return null;
+        }
+
+        $type = strtolower($matches[1]);
+
+        return in_array($type, self::ALLOWED_TYPES, true) ? $type : null;
+    }
+
+    /**
+     * Строгое декодирование base64-части data URL.
+     * null — данные битые.
+     */
+    private function decodeBase64(string $dataUrl): ?string
+    {
+        $decoded = base64_decode(Str::after($dataUrl, ','), true);
+
+        return $decoded === false ? null : $decoded;
+    }
+
+    /**
+     * Приводит путь к виду на диске:
+     * http://host/storage/avatars/x.png → avatars/x.png
+     * /storage/avatars/x.png → avatars/x.png
+     * null — путь выходит за пределы разрешённого каталога.
+     */
+    private function normalizePath(string $path): ?string
+    {
+        if (str_contains($path, '/storage/')) {
+            $path = Str::after($path, '/storage/');
+        }
+
+        $path = ltrim($path, '/');
+
+        if (!str_starts_with($path, self::DIR . '/') || str_contains($path, '..')) {
+            return null;
+        }
+
+        return $path;
+    }
+
+    /**
+     * Единый формат ошибок: фронт читает error.response.data.message.
+     */
+    private function error(string $message, int $status = 400): JsonResponse
+    {
+        return response()->json(['message' => $message], $status);
     }
 }

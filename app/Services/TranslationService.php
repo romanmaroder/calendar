@@ -442,7 +442,7 @@ class TranslationService
             'toast' => [
                 'info_message' => __('toast.info_message'),
                 'error_message' => __('toast.error_message'),
-                'failed_to_load_users'=>__('toast.failed_to_load_users'),
+                'failed_to_load_users' => __('toast.failed_to_load_users'),
             ],
 
         ];
@@ -541,7 +541,7 @@ class TranslationService
                 'route_not_found' => __('toast.route_not_found'),
                 'info_message' => __('toast.info_message'),
                 'error_message' => __('toast.error_message'),
-                'failed_to_load_users'=>__('toast.failed_to_load_users'),
+                'failed_to_load_users' => __('toast.failed_to_load_users'),
             ],
         ];
     }
@@ -734,6 +734,7 @@ class TranslationService
                 'phone_email' => __('table.phone_email'),
                 'email' => __('table.email'),
                 'birthday' => __('table.birthday'),
+                'created_at' => __('table.created_at'),
                 'comment' => __('table.comment'),
                 'actions' => __('table.actions'),
                 'empty_text' => __('table.empty_text'),
@@ -761,6 +762,8 @@ class TranslationService
             'toast' => [
                 'info_message' => __('toast.info_message'),
                 'error_message' => __('toast.error_message'),
+                'create' => __('toast.create'),
+                'update' => __('toast.update'),
             ],
         ];
     }
@@ -861,6 +864,97 @@ class TranslationService
         ];
     }
 
+    public static function forGroupPage(): array
+    {
+        return [
+            'title' => __('group_service.index.title'),
+            'label' => [
+                'name' => __('label.name'),
+                'sort_order' => __('label.sort_order'),
+            ],
+            'toolbar' => [
+                'search' => __('toolbar.search'),
+            ],
+            'table' => [
+                'id' => __('table.id'),
+                'name' => __('table.name_'),
+                'sort_order' => __('table.sort_order'),
+                'created_at' => __('table.created_at'),
+                'actions' => __('table.actions'),
+                'empty_text' => __('table.empty_text'),
+                'loading' => __('table.loading'),
+            ],
+            'button' => [
+                'create' => __('button.create'),
+                'confirm' => __('button.confirm'),
+                'cancel' => __('button.cancel'),
+                'save' => __('button.save'),
+                'saving' => __('button.saving'),
+                'edit' => __('button.edit'),
+            ],
+            'dialog' => [
+                'question' => __('dialog.question'),
+                'delete_forever_text' => __('dialog.delete_forever_text'),
+                'delete_to_basket_text' => __('dialog.delete_to_basket_text'),
+            ],
+            'toast' => [
+                'info_message' => __('toast.info_message'),
+                'error_message' => __('toast.error_message'),
+                'create' => __('toast.create'),
+                'update' => __('toast.update'),
+            ],
+        ];
+    }
+
+    public static function forGroupCreatePage(): array
+    {
+        return [
+            'title' => __('group_service.create.title'),
+            'categories' => __('group_service.index.title'),
+            'button' => [
+                'save' => __('button.save'),
+                'saving' => __('button.saving'),
+                'cancel' => __('button.cancel'),
+            ],
+            'label' => [
+                'name' => __('label.name_'),
+                'sort_order' => __('label.sort_order'),
+            ],
+            'toast' => [
+                'info_message' => __('toast.info_message'),
+                'error_message' => __('toast.error_message'),
+                'create' => __('toast.create'),
+                'update' => __('toast.update'),
+            ],
+            'prompt' => __('group_service.prompt'),
+        ];
+    }
+
+    public static function forGroupEditPage()
+    {
+        return [
+            'title' => __('group_service.update.title'),
+            'categories' => __('group_service.index.title'),
+            'button' => [
+                'save' => __('button.save'),
+                'saving' => __('button.saving'),
+                'cancel' => __('button.cancel'),
+            ],
+            'toast' => [
+                'info_message' => __('toast.info_message'),
+                'error_message' => __('toast.error_message'),
+                'create' => __('toast.create'),
+                'update' => __('toast.update'),
+
+            ],
+            'prompt' => __('group_service.prompt'),
+            'label' => [
+                'name' => __('label.name'),
+                'sort_order' => __('label.sort_order'),
+            ],
+        ];
+    }
+
     public static function forSidebar(): array
     {
         return [
@@ -872,14 +966,16 @@ class TranslationService
             'nav_permissions' => __('nav.permissions'),
             'nav_settings' => __('nav.settings'),
             'nav_logout' => __('nav.logOut'),
+            'nav_categories'=> __('nav.categories'),
+            'nav_services'=> __('nav.services'),
+            'nav_price_list_master'=> __('nav.price_list_master'),
 
             'group_company' => __('group.company'),
             'group_users' => __('group.users'),
             'group_clients' => __('group.clients'),
             'group_roles' => __('group.roles'),
             'group_permissions' => __('group.permissions'),
+            'group_services'=> __('group.services'),
         ];
     }
-
-
 }

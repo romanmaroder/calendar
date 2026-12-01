@@ -2,141 +2,121 @@
 import FormDrawer from '@/components/client/FormDrawer.vue';
 import Show from '@/components/client/Show.vue';
 import DeleteConfirmation from '@/components/common/DeleteConfirmation.vue';
+import PerPageSelect from '@/components/common/pagination/PerPageSelect.vue';
 import Restore from '@/components/common/Restore.vue';
 import { getFullname } from '@/composables/useFullname';
 import { getInitials } from '@/composables/useInitials';
 import { usePhoneLink } from '@/composables/utils/phone/usePhoneLink';
+import { useServerPagination } from '@/composables/utils/pagination/useServerPagination';
+import { useScreenSize } from '@/composables/useScreenSize';
 import { workingWithTableItems } from '@/composables/workingWithTableItems';
-import { Client } from '@/types';
+import { Client, SharedData } from '@/types';
+import { Paginator } from '@/types/pagination';
+import { TableTools } from '@/types/tools';
 import { ClientTranslations } from '@/types/translations';
 import { router, usePage } from '@inertiajs/vue3';
-import { FilterMatchMode } from '@primevue/core/api';
-import { useMediaQuery } from '@vueuse/core';
-import { computed, inject, onBeforeMount, PropType, ref, watch } from 'vue';
+import { computed, ComputedRef, inject, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
-//Типизация клиента
+interface Props {
+    entities: Paginator<Client>;
+    tools?: TableTools;
+}
 
-const props = defineProps({
-    entities: {
-        type: Object as PropType<Client>,
-        required: true,
-        default() {
-            return {};
-        },
-    },
-    tools: {
-        type: Object,
-        default() {
-            return {
-                create: false,
-                update: false,
-                restore: false,
-                remove: false,
-                show: false,
-            };
-        },
-    },
-});
+const props = withDefaults(defineProps<Props>(), {
+    tools: () => ({
+        create: false,
+        update: false,
+        restore: false,
+        remove: false,
+        show: false,
+    }),
+}); //TODO ПЕРЕВОД
 
-const emit = defineEmits(['count']);
+// --- Контекст страницы ---------------------------------------------------
 
-const translations = inject<ClientTranslations>('translations');
+const page = usePage<SharedData>();
+const translations = inject<ComputedRef<ClientTranslations>>('translations');
 
-const page = usePage();
+/** Текущий путь без query: отличаем /clients от /clients/archive */
+const basePath = computed(() => page.url.split('?')[0]);
+const isClientsPage = computed(() => basePath.value === '/clients');
+
+/** Общее число записей из мета пагинатора — для totalRecords и «Все» */
+const totalRecords = computed(() => props.entities.meta.total);
 
 const hasPermission = (permission: string) => {
     const userPermissions = page.props.auth?.user?.permissions ?? [];
     return userPermissions.includes(permission);
 };
 
-const dt = ref();
-const items = ref();
-const count = ref(0);
-const selectedItems = ref();
-const filters = ref({
-    global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-});
-const formatCurrency = (value: any) => {
-    return value?.toLocaleString('ru-RU', { style: 'currency', currency: 'RUB' });
-};
-const loading = ref(true);
-const pagination = ref(false);
+// --- Размер экрана --------------------------------------------------------
 
-const { getPhone } = usePhoneLink();
+// Реактивные флаги брейкпоинтов из общего композабла (Tailwind: sm: 640px)
+const { isLargeScreen } = useScreenSize();
+
+// --- Данные таблицы --------------------------------------------------------
+
+const items = ref<Client[]>([]);
+const selectedItems = ref<Client[]>([]);
+
+// Единственная точка синхронизации данных: любые изменения пропов
+// (страница, поиск, сортировка, create/update/delete/restore через only: ['clients'])
+// прилетают сюда — локального состояния страниц нет
+watch(
+    () => props.entities,
+    (newVal) => {
+        items.value = newVal.data;
+    },
+    { immediate: true },
+);
+
+// Вся механика пагинации и поиска — одной строкой
+const { search, rows, first, sortField, sortOrder, changePerPage, perPageChoice, onPage, onSort } = useServerPagination({ pageProp: 'clients' });
+
+const resetSearch = () => {
+    search.value = '';
+};
+
+// Защита от пустого массива: every() на [] вернул бы true
+// и переключил bulk-удаление на необратимый force-маршрут
+const isDeleted = computed(() => items.value.length > 0 && items.value.every((item: Client) => !!item.deleted_at));
+
 const { useRows } = workingWithTableItems();
 
-onBeforeMount(() => {
-    items.value = props.entities;
-    loading.value = false;
-});
-
-const isLargeScreen = useMediaQuery('(min-width: 640px)');
-
-watch(items, () => {
-    pagination.value = items.value.length > 0;
-    count.value = items.value.length;
-});
-
-watch(count, () => {
-    emit('count', count.value);
-});
-
-const isDeleted = computed(() => {
-    return items.value.every((item: Client) => !!item.deleted_at);
-});
-
-const onDeleteItem = (id: Client) => {
-    useRows(items, ref([id]));
+// Удаление/восстановление одной строки (из SpeedDial или колонки действий)
+const onRowRemoved = (row: Client) => {
+    useRows(items, [row]);
 };
 
-const onLoadItem = () => {
-    items.value = props.entities;
-};
-
-const onRestoreItem = (id: Client) => {
-    useRows(items, ref([id]));
-};
-
-const onRestoreSelectedItems = () => {
-    useRows(items, selectedItems);
-};
-
-const onDeleteSelectedItems = () => {
-    useRows(items, selectedItems);
-};
-
-const getStatusLabel = (status: boolean) => {
-    switch (status) {
-        case true:
-            return 'success';
-        case false:
-            return 'warn';
-        default:
-            return undefined;
+// Массовое удаление/восстановление выделенных строк
+const onSelectedRowsRemoved = () => {
+    if (selectedItems.value.length) {
+        useRows(items, selectedItems.value);
     }
 };
 
-/*Для динамических таблиц
-const filterFields = () => {
-   if (props.filtersFields) {
-       Object.entries(props.filtersFields).forEach(([key1, value1]) => {
-           Object.entries(value1).forEach(([key2, value2]) => {
-               if (key2 === 'field') {
-                   fields.value.push(value2);
-               }
-           });
-       });
-   } else {
-       Object.entries(props.columns).forEach(([key1, value1]) => {
-           Object.entries(value1).forEach(([key2, value2]) => {
-               if (key2 === 'field') {
-                   fields.value.push(value2);
-               }
-           });
-       });
-   }
-};*/
+// --- Хелперы отображения ---------------------------------------------------
+
+const formatCurrency = (value: number | null) => {
+    return value?.toLocaleString('ru-RU', { style: 'currency', currency: 'RUB' });
+};
+
+const { getPhone } = usePhoneLink();
+
+const getStatusLabel = (status: boolean) => {
+    return status ? 'success' : 'warn';
+};
+
+/** Тень для аватарок — общая для Avatar и Image */
+const avatarShadowClass = 'shadow-[0_3px_1px_-2px_rgba(0,_0,_0,_0.2),_0_2px_2px_0_rgba(0,_0,_0,_0.14),_0_1px_5px_0_rgba(0,_0,_0,_0.12)]';
+
+/** Класс колонки, скрытой до указанного брейкпоинта Tailwind */
+const columnBreakpoint = (breakpoint: string) => ({
+    root: {
+        class: `hidden ${breakpoint}:table-cell`,
+    },
+});
 </script>
 
 <template>
@@ -149,15 +129,16 @@ const filterFields = () => {
         >
             <template #start>
                 <div class="flex flex-row items-start">
-                    <span class="">
+                    <span>
+                        <!-- Мобильная версия: drawer-форма -->
                         <form-drawer
                             v-if="tools.create && !isLargeScreen && hasPermission('clients.create')"
-                            @new-user="onLoadItem"
                             icon-name="pi pi-user-plus"
                             raised
                             :label="translations?.button?.create"
                             title="New client"
                         />
+                        <!-- Десктопная версия: обычная кнопка -->
                         <Button
                             v-if="tools.create && isLargeScreen && hasPermission('clients.create')"
                             icon="pi pi-user-plus"
@@ -176,8 +157,8 @@ const filterFields = () => {
                             icon-name="pi pi-replay"
                             type="multi"
                             route="clients.bulk.restore"
-                            :disabled="!selectedItems || !selectedItems.length"
-                            @restore-items="onRestoreSelectedItems"
+                            :disabled="!selectedItems.length"
+                            @restore-items="onSelectedRowsRemoved"
                         />
                         <delete-confirmation
                             v-if="hasPermission('clients.delete')"
@@ -185,28 +166,41 @@ const filterFields = () => {
                             icon-name="pi pi-trash"
                             type="multi"
                             :route="isDeleted ? 'clients.bulk.force' : 'clients.bulk.soft'"
-                            :disabled="!selectedItems || !selectedItems.length"
-                            @delete-items="onDeleteSelectedItems"
+                            :disabled="!selectedItems.length"
+                            @delete-items="onSelectedRowsRemoved"
                         />
                     </span>
                 </div>
             </template>
             <template #end>
                 <div class="flex w-full space-x-2">
-                    <IconField class="w-full rounded-md shadow-sm sm:w-auto">
-                        <InputIcon>
-                            <i class="pi pi-search" />
-                        </InputIcon>
-                        <InputText
-                            v-model="filters['global'].value"
-                            name="search"
-                            class="w-full sm:w-auto"
-                            :placeholder="translations?.toolbar.search"
+                    <!-- Поиск серверный: модель в search, запрос уходит через reload с дебаунсом -->
+                    <InputGroup class="w-full shadow-sm sm:w-auto">
+                        <IconField class="w-full">
+                            <InputIcon>
+                                <i class="pi pi-search" />
+                            </InputIcon>
+                            <InputText
+                                v-model="search"
+                                :name="translations?.toolbar.search"
+                                class="w-full sm:w-auto"
+                                :placeholder="translations?.toolbar.search"
+                                size="small"
+                            />
+                        </IconField>
+                        <Button
+                            v-if="search"
+                            icon="pi pi-times"
+                            severity="secondary"
+                            variant="outlined"
                             size="small"
+                            :aria-label="translations?.toolbar.reset ?? 'Сброс'"
+                            @click="resetSearch"
                         />
-                    </IconField>
+                    </InputGroup>
+
                     <Button
-                        v-if="page.url === '/clients' && hasPermission('clients.delete')"
+                        v-if="isClientsPage && hasPermission('clients.delete')"
                         icon="pi pi-box"
                         size="small"
                         severity="warn"
@@ -222,26 +216,42 @@ const filterFields = () => {
 
         <DataTable
             class="text-[15px]"
-            ref="dt"
             v-model:selection="selectedItems"
-            v-model:filters="filters"
             :value="items"
             dataKey="id"
-            :paginator="pagination"
-            :rows="10"
-            filterDisplay="menu"
-            :globalFilterFields="['name', 'surname', 'middleName', 'phone', 'email', 'comment', 'source', 'created_at', 'total']"
-            sortMode="multiple"
+            lazy
+            :totalRecords="totalRecords"
+            :paginator="true"
+            :rows="rows"
+            :first="first"
+            sortMode="single"
+            :sort-field="sortField"
+            :sort-order="sortOrder"
             removable-sort
-            paginatorTemplate="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink  RowsPerPageDropdown"
-            :rowsPerPageOptions="[5, 10]"
+            @page="onPage"
+            @sort="onSort"
+            paginatorTemplate="FirstPageLink PrevPageLink CurrentPageLink CurrentPageReport NextPageLink LastPageLink"
+            :rowsPerPageOptions="[1, 2, 5, 10, 20, 50]"
             currentPageReportTemplate="{first} - {last} / {totalRecords}"
-            :loading="loading"
+            :pt="{
+                pcPaginator: {
+                    contentend: '!ms-0',
+                },
+            }"
         >
-            <template #empty
-                ><p class="text-center text-xl font-bold">{{ translations?.table?.empty_text }}</p>
+            <!-- Свой дропдаун размера страницы: встанет слева от кнопок пагинатора -->
+            <template #paginatorend>
+                <PerPageSelect
+                    :model-value="perPageChoice"
+                    :aria-label="translations?.toolbar.per_page ?? 'Строк на странице'"
+                    @update:model-value="(value) => changePerPage(value, totalRecords)"
+                />
+            </template>
+            <template #empty>
+                <p class="text-center text-xl font-bold">{{ translations?.table?.empty_text }}</p>
             </template>
             <template #loading>{{ translations?.table?.loading }}</template>
+
             <Column
                 v-if="hasPermission('clients.delete')"
                 selectionMode="multiple"
@@ -259,41 +269,30 @@ const filterFields = () => {
                         input: { name: 'allSelected' },
                     },
                 }"
-            ></Column>
-            <Column
-                field="avatar"
-                :header="translations?.table.avatar"
-                :pt="{
-                    root: {
-                        class: 'hidden lg:table-cell',
-                    },
-                }"
-            >
+            />
+
+            <Column field="avatar" :header="translations?.table.avatar" :pt="columnBreakpoint('lg')">
                 <template #body="slotProps">
                     <Avatar
-                        v-if="!slotProps.data.avatar"
+                        v-if="!slotProps.data.avatar_url"
                         size="large"
-                        class="shadow-[0_3px_1px_-2px_rgba(0,_0,_0,_0.2),_0_2px_2px_0_rgba(0,_0,_0,_0.14),_0_1px_5px_0_rgba(0,_0,_0,_0.12)]"
-                        :label="
-                            slotProps.data.avatar
-                                ? slotProps.data.avatar
-                                : getInitials(getFullname({ name: slotProps.data.name, surname: slotProps.data.surname }))
-                        "
+                        :class="avatarShadowClass"
+                        :label="getInitials(getFullname({ name: slotProps.data.name, surname: slotProps.data.surname }))"
                     />
-
                     <Image
                         v-else
-                        :src="slotProps.data.avatar"
-                        :alt="slotProps.data.avatar"
+                        :src="slotProps.data.avatar_url"
+                        :alt="slotProps.data.avatar_url"
                         preview
                         :pt="{
                             image: {
-                                class: 'max-w-[48px] max-h-[48px] rounded-md shadow-[0_3px_1px_-2px_rgba(0,_0,_0,_0.2),_0_2px_2px_0_rgba(0,_0,_0,_0.14),_0_1px_5px_0_rgba(0,_0,_0,_0.12)]',
+                                class: `max-w-[48px] max-h-[48px] rounded-md ${avatarShadowClass}`,
                             },
                         }"
                     />
                 </template>
             </Column>
+
             <Column field="name" :header="translations?.table?.name" :sortable="true">
                 <template #body="slotProps">
                     <div class="text-sm font-medium text-wrap text-gray-900 dark:text-white">
@@ -313,28 +312,14 @@ const filterFields = () => {
                     </p>
                 </template>
             </Column>
-            <Column
-                field="phone"
-                :header="translations?.table.info"
-                :sortable="true"
-                :pt="{
-                    root: {
-                        class: 'sm:hidden',
-                    },
-                }"
-            >
+
+            <!-- На узких экранах заменяет пару phone/email и колонку действий одним блоком -->
+            <Column field="phone" :header="translations?.table.info" :sortable="true" :pt="{ root: { class: 'sm:hidden' } }">
                 <template #body="slotProps">
                     <div class="text-sm font-medium text-wrap text-gray-900 dark:text-white">
-                        <Button
-                            class="!px-0"
-                            as="a"
-                            variant="link"
-                            :label="slotProps.data.phone"
-                            :href="'tel:' + getPhone(slotProps.data.phone)"
-                            rel="noopener"
-                        />
+                        <Button class="!px-0" as="a" variant="link" :label="slotProps.data.phone" :href="'tel:' + getPhone(slotProps.data.phone)" />
                     </div>
-                    <small class="text-xs font-normal text-gray-900 dark:text-gray-300">{{ slotProps.data.email }} </small>
+                    <small class="text-xs font-normal text-gray-900 dark:text-gray-300">{{ slotProps.data.email }}</small>
                     <p class="sm:hidden">
                         <small class="text-xs font-normal text-gray-900 dark:text-gray-300">{{ slotProps.data.created_at }}</small>
                     </p>
@@ -355,108 +340,51 @@ const filterFields = () => {
                                     :entity="slotProps.data"
                                     icon-name="pi pi-replay"
                                     route="clients.restore"
-                                    @restore-item="onRestoreItem"
+                                    @restore-item="onRowRemoved"
                                 />
                                 <form-drawer
                                     v-if="tools.update && hasPermission('clients.edit')"
                                     icon-name="pi pi-user-edit"
                                     label=""
                                     :entity="slotProps.data"
-                                    @update-user="onLoadItem"
                                     variant="link"
                                 />
-                                <show :entity="slotProps.data" icon-name="pi pi-user" label="" route="" />
+                                <show :entity="slotProps.data" :key="slotProps.data.id" icon-name="pi pi-user" label="" variant="link" />
                                 <delete-confirmation
                                     v-if="tools.remove && hasPermission('clients.delete')"
                                     :entity="slotProps.data"
                                     icon-name="pi pi-user-minus"
                                     :route="isDeleted ? 'clients.force' : 'clients.soft.delete'"
-                                    @delete-item="onDeleteItem"
+                                    @delete-item="onRowRemoved"
                                 />
                             </template>
                         </SpeedDial>
                     </div>
                 </template>
             </Column>
-            <Column
-                field="phone"
-                :header="translations?.table?.phone_email"
-                :pt="{
-                    root: {
-                        class: 'hidden sm:table-cell',
-                    },
-                }"
-            >
+
+            <Column field="phone" :header="translations?.table?.phone_email" :sortable="true" :pt="columnBreakpoint('sm')">
                 <template #body="slotProps">
-                    <Button
-                        class="!px-0"
-                        as="a"
-                        variant="link"
-                        :label="slotProps.data.phone"
-                        :href="'tel:' + getPhone(slotProps.data.phone)"
-                        rel="noopener"
-                    />
+                    <Button class="!px-0" as="a" variant="link" :label="slotProps.data.phone" :href="'tel:' + getPhone(slotProps.data.phone)" />
                     <p class="2xl:hidden">
                         <small class="text-xs font-normal text-gray-900 dark:text-gray-300">{{ slotProps.data.email }}</small>
                     </p>
                 </template>
             </Column>
-            <Column
-                field="discount"
-                :header="translations?.table?.discount"
-                :sortable="true"
-                :pt="{
-                    root: {
-                        class: 'hidden lg:table-cell',
-                    },
-                }"
-            ></Column>
-            <Column
-                field="total"
-                :header="translations?.table?.total"
-                :pt="{
-                    root: {
-                        class: 'hidden lg:table-cell',
-                    },
-                }"
-            >
+
+            <Column field="discount" :header="translations?.table?.discount" :sortable="true" :pt="columnBreakpoint('lg')" />
+            <Column field="total" :header="translations?.table?.total" :pt="columnBreakpoint('lg')">
                 <template #body="slotProps">
                     {{ formatCurrency(slotProps.data.total) }}
                 </template>
             </Column>
-            <Column
-                field="email"
-                :header="translations?.table?.email"
-                :pt="{
-                    root: {
-                        class: 'hidden 2xl:table-cell',
-                    },
-                }"
-            ></Column>
-            <Column
-                field="blacklist"
-                :header="translations?.table?.blacklist"
-                :sortable="true"
-                :pt="{
-                    root: {
-                        class: 'hidden xl:table-cell',
-                    },
-                }"
-            >
+            <Column field="email" :header="translations?.table?.email" :sortable="true" :pt="columnBreakpoint('2xl')" />
+            <Column field="blacklist" :header="translations?.table?.blacklist" :pt="columnBreakpoint('xl')">
                 <template #body="slotProps">
                     <Tag :value="slotProps.data.blacklist" :severity="getStatusLabel(slotProps.data.blacklist)" />
                 </template>
             </Column>
-            <Column
-                field="prepayment"
-                :header="translations?.table?.prepayment"
-                :sortable="true"
-                :pt="{
-                    root: {
-                        class: 'hidden xl:table-cell',
-                    },
-                }"
-            >
+            <Column field="prepayment" :header="translations?.table?.prepayment" :sortable="true" :pt="columnBreakpoint('xl')">
                 <template #body="slotProps">
                     <Tag :value="slotProps.data.prepayment" :severity="getStatusLabel(slotProps.data.prepayment)" />
                 </template>
@@ -469,25 +397,10 @@ const filterFields = () => {
                         class: 'hidden lg:table-cell max-w-[250px] lg:truncate',
                     },
                 }"
-            ></Column>
-            <Column
-                field="source"
-                :header="translations?.table?.source"
-                :pt="{
-                    root: {
-                        class: 'hidden 2xl:table-cell',
-                    },
-                }"
-            ></Column>
-            <Column
-                :exportable="false"
-                :header="translations?.table?.actions"
-                :pt="{
-                    root: {
-                        class: 'hidden sm:table-cell',
-                    },
-                }"
-            >
+            />
+            <Column field="source" :header="translations?.table?.source" :pt="columnBreakpoint('2xl')" />
+
+            <Column :exportable="false" :header="translations?.table?.actions" :pt="columnBreakpoint('sm')">
                 <template #body="slotProps">
                     <span class="flex flex-row flex-wrap items-start justify-start">
                         <Button
@@ -515,20 +428,19 @@ const filterFields = () => {
                                 },
                             }"
                         />
-
                         <restore
                             v-if="tools.restore"
                             :entity="slotProps.data"
                             icon-name="pi pi-replay"
                             route="clients.restore"
-                            @restore-item="onRestoreItem"
+                            @restore-item="onRowRemoved"
                         />
                         <delete-confirmation
                             v-if="tools.remove && hasPermission('clients.delete')"
                             :entity="slotProps.data"
                             icon-name="pi pi-user-minus"
                             :route="isDeleted ? 'clients.force' : 'clients.soft.delete'"
-                            @delete-item="onDeleteItem"
+                            @delete-item="onRowRemoved"
                         />
                     </span>
                 </template>

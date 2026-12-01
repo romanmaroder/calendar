@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth'])->group(function () {
     // --- Кастомные роуты (всегда ПЕРЕД resource) ---
 
+    Route::get('/clients/{client}/availabilities', [ClientController::class, 'getAvailabilitiesForClient'])
+        ->name('clients.availabilities');
+
+
     Route::get('/clients/form-meta', [ClientController::class, 'formMeta'])
         ->name('clients.form-meta')
         ->middleware('permission:clients.view');
@@ -15,8 +19,8 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('permission:users.delete');
 
     // Аватар
-    Route::put('/avatar/{client}', [ClientController::class, 'avatar'])
-        ->name('avatar')
+    Route::put('/clients/{client}/avatar', [ClientController::class, 'avatar'])
+        ->name('clients.avatar')
         ->middleware('permission:clients.edit');
 
     // Soft delete (одна запись)

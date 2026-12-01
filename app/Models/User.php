@@ -7,6 +7,7 @@ use App\Models\Branch\Branch;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -73,6 +74,24 @@ class User extends Authenticatable
         $this->attributes['password'] = $hashed;
         $this->syncOriginal('password'); // важно для сохранения
     }*/
+
+
+    /**
+     * Услуги, которые оказывает мастер, с индивидуальными ценами.
+     */
+    public function masterServices(): HasMany
+    {
+        return $this->hasMany(UserMasterService::class, 'user_id');
+    }
+
+    /**
+     * Скидки, привязанные к этому мастеру.
+     */
+    public function discounts(): HasMany
+    {
+        return $this->hasMany(Discount::class, 'user_id');
+    }
+
 
     /**
      * Get the attributes that should be cast.

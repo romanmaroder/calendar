@@ -1,60 +1,51 @@
 <script setup lang="ts">
 import FinanceCard from '@/components/client/profile/FinanceCard.vue';
-import InfoCard from '@/components/user/profile/InfoCard.vue';
-import ProfileCard from '@/components/user/profile/ProfileCard.vue';
+import InfoCard from '@/components/client/profile/InfoCard.vue';
+import ProfileCard from '@/components/client/profile/ProfileCard.vue';
 import { useFullname } from '@/composables/useFullname';
-import { useMediaQuery } from '@vueuse/core';
-import ProfileLayout from '@/layouts/profile/ProfileLayout.vue';
 import { Client } from '@/types';
-import { computed, PropType, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import ProfileLayout from '@/layouts/profile/ProfileLayout.vue';
+import { useScreenSize } from '@/composables/useScreenSize';
 
-const props = defineProps({
-    entity: {
-        type: Object as PropType<Client>,
-        default() {
-            return {};
-        },
-    },
-    route: {
-        type: String,
-    },
-    iconName: {
-        type: String,
-        default: '',
-    },
-    label: {
-        type: String,
-        default: 'Edit',
-    },
-    variant: {
-        type: String,
-        validator(value: string) {
-            return ['outlined', 'text', 'link'].includes(value);
-        },
-        default: 'link',
-    },
-});
+interface Props {
+    /** Карточка клиента: обязательна — без неё drawer не имеет смысла */
+    entity: Client;
+    iconName?: string;
+    label?: string;
+    variant?: 'outlined' | 'text' | 'link';
+}
+
+// FIX: type-based props вместо runtime-объекта с PropType и валидатором:
+// literal-тип variant проверяет TS, валидатор не нужен;
+// route удалён — объявлен, но нигде не используется
+const props = defineProps<Props>();
 
 const { getFullname } = useFullname();
 
 const visible = ref(false);
 
-const isLargeScreen = useMediaQuery('(min-width: 640px)');
+const { isLargeScreen } = useScreenSize();
 
+// При переходе через брейкпоинт закрываем открытый drawer:
+// мобильный drawer на десктопе не показывается (класс sm:hidden)
 watch(isLargeScreen, () => {
     visible.value = false;
 });
 
-const aov = computed(() => {
-    if (
-        props.entity?.total !== undefined &&
-        props.entity?.records !== undefined
-    ) {
-        return Math.trunc(props.entity.total / props.entity.records);
-        //FIXME подумать над логикой расчета среднего чека. Может перенести в другое место
+// FIX: добавлена защита от деления на ноль — раньше при records === 0
+// возвращался Infinity, а не null
+const aov = computed<number | null>(() => {
+    const { total, records } = props.entity;
+    if (typeof total === 'number' && typeof records === 'number' && records > 0) {
+        return Math.trunc(total / records);
     }
+    // FIXME подумать над логикой расчёта среднего чека. Может перенести в другое место
     return null;
 });
+
+// FIX: шаблон теперь гарантированно работает: entity обязательна,
+// обращения props.entity.* без ?. корректны
 </script>
 
 <template>
@@ -84,16 +75,14 @@ const aov = computed(() => {
     >
         <ProfileLayout>
             <template #center-column>
-                <ProfileCard :user="entity" />
-                <InfoCard :user="entity" class="mt-2" />
+                <ProfileCard :client="props.entity" />
+                <InfoCard :client="props.entity" class="mt-2" />
 
-                <FinanceCard
-                    title="Доходность"
-                    :data="{ total: entity.total, records: entity.records, aov: aov }"
-                    class="mt-2"
-                />
+                <FinanceCard title="Доходность" :data="{ total: props.entity.total, records: props.entity.records, aov: aov }" class="mt-2" />
             </template>
         </ProfileLayout>
+        <!--        Если нужно отображение записей на мобильном разрешении, раскомментируй эту строку, а блок выше удали
+              <ClientProfile :client="props.entity" />-->
     </Drawer>
-    <Button @click="visible = true" :icon="iconName" :label="label" size="small" variant="link" />
+    <Button @click="visible = true" :icon="iconName" :label="label" size="small" :variant="variant" />
 </template>

@@ -165,7 +165,7 @@ const onDeleteAvatar = () => {
 const cancel = () => {
     form.clearErrors();
     form.reset();
-    router.visit(route('users.index'));
+    router.visit(route('users.index'),{preserveScroll: true});
 };
 </script>
 

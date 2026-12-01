@@ -9,5 +9,8 @@ return [
     'info_message'=>'Информация',
     'error_message'=>'Ошибка',
     'insufficient_rights_to_create_a_user'=>'Недостаточно прав для создания пользователя',
-    'failed_to_load_users'=>'Не удалось загрузить пользователей'
+    'failed_to_load_users'=>'Не удалось загрузить пользователей',
+
+    'categories_removed'=>'Категории удалены',
+    'category_removed'=>'Категория удалена',
 ];

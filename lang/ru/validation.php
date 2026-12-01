@@ -180,6 +180,30 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name'               => 'Название',
+        'price'              => 'Цена',
+        'price_value'        => 'Значение цены',
+        'price_type'         => 'Тип цены',
+        'sort_order'         => 'Порядок сортировки',
+        'description'        => 'Описание',
+        'is_active'          => 'Активность',
+        'group_id'           => 'Группа',
+        'service_id'         => 'Услуга',
+        'user_id'            => 'Мастер',
+        'client_id'          => 'Клиент',
+        'day_of_week'        => 'День недели',
+        'booking_lead_weeks' => 'Количество недель для записи',
+        'start_time'         => 'Время начала',
+        'end_time'           => 'Время окончания',
+        'type'               => 'Тип',
+        'value'              => 'Значение',
+        'starts_at'          => 'Дата начала',
+        'ends_at'            => 'Дата окончания',
+        'min_price'          => 'Минимальная цена',
+        'max_discount_amount'=> 'Максимальная сумма скидки',
+        'is_stackable'       => 'Суммируемость скидки',
+        'apply_discounts'    => 'Применять скидки',
+    ],
 
 ];

@@ -192,6 +192,30 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name'               => 'Name',
+        'price'              => 'Price',
+        'price_value'        => 'Price value',
+        'price_type'         => 'Price type',
+        'sort_order'         => 'Sort order',
+        'description'        => 'Description',
+        'is_active'          => 'Active',
+        'group_id'           => 'Group',
+        'service_id'         => 'Service',
+        'user_id'            => 'Master',
+        'client_id'          => 'Client',
+        'day_of_week'        => 'Day of week',
+        'booking_lead_weeks' => 'Booking lead weeks',
+        'start_time'         => 'Start time',
+        'end_time'           => 'End time',
+        'type'               => 'Type',
+        'value'              => 'Value',
+        'starts_at'          => 'Starts at',
+        'ends_at'            => 'Ends at',
+        'min_price'          => 'Minimum price',
+        'max_discount_amount'=> 'Maximum discount amount',
+        'is_stackable'       => 'Stackable',
+        'apply_discounts'    => 'Apply discounts',
+    ],
 
 ];

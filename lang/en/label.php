@@ -24,5 +24,6 @@ return [
     'company' => 'Company',
     'status' => 'Status',
     'average_check'=>'Average check',
-    'calendar_entries'=>'Calendar entries'
+    'calendar_entries'=>'Calendar entries',
+    'sort_order'=>'Sort order',
 ];

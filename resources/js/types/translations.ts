@@ -1,3 +1,4 @@
+// @/types/translations.ts
 //Базовые поля на всех страницах
 export interface BaseTableTranslations {
     id?: string;
@@ -11,8 +12,8 @@ export interface BaseTableTranslations {
     loading?: string;
     info?: string;
     email?: string;
-    comment?:string;
-    birthday?:string;
+    comment?: string;
+    birthday?: string;
     created_at?: string;
 }
 
@@ -108,10 +109,11 @@ export interface DialogTranslations {
 export interface DeleteDialogTranslations {
     dialog?: DialogTranslations;
     button?: Buttons;
-    toast?:ToastTranslations;
+    toast?: ToastTranslations;
 }
+
 export interface RestoreTranslations {
-    toast?:ToastTranslations;
+    toast?: ToastTranslations;
 }
 
 /** Лейаут — ему нужны menu + заголовки */
@@ -190,13 +192,13 @@ export interface BranchTranslations extends BasePageTranslations {
 export interface UserTableTranslations extends BaseTableTranslations {
     phone_email?: string;
     roles?: string;
-    no_roles?:string;
+    no_roles?: string;
 }
 
 export interface UserTranslations extends BasePageTranslations {
     title: string;
-    users:string;
-    message:string;
+    users: string;
+    message: string;
     toolbar: ToolbarTranslations;
     button: Buttons;
     table: UserTableTranslations;
@@ -207,27 +209,44 @@ export interface UserTranslations extends BasePageTranslations {
 
 export interface ClientTableTranslations extends BaseTableTranslations {
     phone_email?: string;
-    discount?:string;
-    blacklist?:string;
-    prepayment?:string;
-    source?:string;
-    total:string;
+    discount?: string;
+    blacklist?: string;
+    prepayment?: string;
+    source?: string;
+    total: string;
 }
+
 export interface ClientLabelTranslations extends LabelTranslations {
-    average_check:string;
-    calendar_entries:string;
+    average_check: string;
+    calendar_entries: string;
 }
 
 export interface ClientTranslations extends BasePageTranslations {
     title: string;
-    clients:string;
-    message:string;
+    clients: string;
+    message: string;
     toolbar: ToolbarTranslations;
     button: Buttons;
     table: ClientTableTranslations;
     dialog: DialogTranslations;
     toast: ToastTranslations;
     label: ClientLabelTranslations;
+}
+
+export interface GroupTranslations extends BasePageTranslations {
+    title: string;
+    categories: string;
+    prompt:string;
+    toolbar: ToolbarTranslations;
+    button: Buttons;
+    table: GroupTableTranslations;
+    dialog: DialogTranslations;
+    toast: ToastTranslations;
+    label: LabelTranslations;
+}
+
+export interface GroupTableTranslations extends BaseTableTranslations {
+    sort_order?: string;
 }
 
 export interface LabelTranslations {
@@ -253,6 +272,7 @@ export interface LabelTranslations {
     archive: string;
     company: string;
     status: string;
+    sort_order: number;
 }
 
 export interface ToolbarTranslations {
@@ -263,14 +283,14 @@ export interface ToolbarTranslations {
 export interface ToastTranslations {
     create?: string;
     update?: string;
-    has_been_deleted?:string;
-    move_to_the_basket?:string;
-    has_been_restored?:string;
-    route_not_found?:string;
-    info_message?:string;
-    error_message?:string;
-    insufficient_rights_to_create_a_user?:string;
-    failed_to_load_users?:string;
+    has_been_deleted?: string;
+    move_to_the_basket?: string;
+    has_been_restored?: string;
+    route_not_found?: string;
+    info_message?: string;
+    error_message?: string;
+    insufficient_rights_to_create_a_user?: string;
+    failed_to_load_users?: string;
 }
 
 export interface Buttons {

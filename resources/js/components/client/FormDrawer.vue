@@ -1,74 +1,89 @@
+<!-- Drawer с формой создания/редактирования клиента: в шапке — превью
+     имени и аватара, которое обновляется событием drawerData из формы.
+     Флаг брейкпоинта — из общего композабла useScreenSize (Tailwind sm: 640px). -->
 <script setup lang="ts">
-import { getFullname } from '@/composables/useFullname';
-import { computed, PropType, ref, watch } from 'vue';
-import { Client } from '@/types';
-import { useMediaQuery } from '@vueuse/core';
 import FormClient from '@/components/client/FormClient.vue';
+import { getFullname } from '@/composables/useFullname';
+import { useScreenSize } from '@/composables/useScreenSize';
+import type { Client } from '@/types';
+import Avatar from 'primevue/avatar';
+import Button from 'primevue/button';
+import Drawer from 'primevue/drawer';
+import { computed, ref, watch } from 'vue';
 
-interface Data {
+// Данные для превью в шапке drawer — ровно то, что FormClient
+// отдаёт через событие drawerData
+interface PreviewData {
     name?: string;
     surname?: string;
     avatar?: string;
 }
-const emit = defineEmits(['newUser', 'updateUser']);
 
-const props = defineProps({
-    iconName: {
-        type: String,
-        default: '',
-    },
-    label: {
-        type: String,
-        default: 'Add',
-    },
-    title: {
-        type: String,
-        default: 'New',
-    },
-    entity: {
-        type: Object as PropType<Client | null>,
-        default() {
-            return {};
-        },
-    },
-    variant: {
-        type: String as PropType<'outlined' | 'text' | 'link'>,
-        validator(value: string) {
-            return ['outlined', 'text', 'link'].includes(value);
-        },
-        default: null,
-    },
-    raised: {
-        type: Boolean,
-        default: false,
-    },
+const emit = defineEmits<{
+    newUser: [];
+    updateUser: [];
+}>();
+
+// FIX: type-based пропы с withDefaults. Дефолт entity — null вместо
+// return {} — пустой объект маскировался под Client, а null честнее
+// по типу и по смыслу «клиента нет»
+interface Props {
+    iconName?: string;
+    label?: string;
+    title?: string;
+    entity?: Client | null;
+    variant?: 'outlined' | 'text' | 'link' | null;
+    raised?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    iconName: '',
+    label: 'Add',
+    title: 'New',
+    entity: null,
+    variant: null,
+    raised: false,
 });
 
-const visible = ref(false);
-const isLargeScreen = useMediaQuery('(min-width: 640px)');
+const { isLargeScreen } = useScreenSize();
 
+// FIX: useMediaQuery с хардкодом '(min-width: 640px)' заменён
+// на общий композабл — единый источник брейкпоинтов на проект
+
+const visible = ref(false);
+
+// На смене брейкпоинта drawer закрывается
 watch(isLargeScreen, () => {
     visible.value = false;
 });
-const form = ref<Data>({});
 
-const previewOfUserData = (data: Data) => {
-    //console.log(data);
-    return (form.value = {
+
+const preview = ref<PreviewData>({});
+
+const onDrawerData = (data: PreviewData) => {
+    preview.value = {
         name: data.name,
         surname: data.surname,
         avatar: data.avatar,
-    });
+    };
 };
 
-const avatar = computed(() => {
-    return form.value.avatar ?? props.entity?.avatar ?? '';
+// Имя в шапке: превью из формы, затем данные клиента, затем title
+const headerName = computed(() => {
+    const source = preview.value.name || preview.value.surname
+        ? preview.value
+        : { name: props.entity?.name, surname: props.entity?.surname };
+
+    return source.name || source.surname ? getFullname({ name: source.name, surname: source.surname }) : props.title;
 });
+
+const headerAvatar = computed(() => preview.value.avatar ?? props.entity?.avatar_url ?? '');
 
 const newUser = () => {
     emit('newUser');
     visible.value = false;
 };
+
 const updateUser = () => {
     emit('updateUser');
     visible.value = false;
@@ -96,26 +111,20 @@ const updateUser = () => {
         <template #header>
             <div class="flex items-center gap-2">
                 <Avatar
-                    :image="avatar"
+                    :image="headerAvatar"
                     shape="circle"
-                    :icon="avatar ? '' : 'pi pi-user'"
+                    :icon="headerAvatar ? '' : 'pi pi-user'"
                     :pt="{
                         image: {
                             class: 'object-cover',
                         },
                     }"
                 />
-                <span v-if="form.name || form.surname" class="inline-block w-[150px] truncate font-bold">
-                    {{ getFullname({ name: form.name, surname: form.surname }) }}
-                </span>
-                <span v-else-if="entity?.name || entity?.surname" class="inline-block w-[150px] truncate font-bold">
-                    {{ getFullname({ name: entity?.name, surname: entity?.surname }) }}
-                </span>
-                <span v-else class="line-clamp-1 inline-block w-[150px] font-bold">{{ title }}</span>
+                <span class="line-clamp-1 inline-block w-[150px] truncate font-bold">{{ headerName }}</span>
             </div>
         </template>
-        <form-client :client="entity" @createUser="newUser" @updateUser="updateUser" @drawerData="previewOfUserData" />
+        <form-client :client="entity" @createUser="newUser" @updateUser="updateUser" @drawerData="onDrawerData" />
     </Drawer>
 
-    <Button :icon="iconName" :label="label" @click="visible = true" size="small" :variant="variant" :raised="raised" />
+    <Button :icon="iconName" :label="label" size="small" :variant="variant ?? undefined" :raised="raised" @click="visible = true" />
 </template>

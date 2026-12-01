@@ -9,6 +9,10 @@ use App\Http\Requests\Client\StoreClientRequest;
 use App\Http\Requests\Client\UpdateClientRequest;
 use App\Http\Resources\Client\ClientResource;
 use App\Models\Client;
+use App\Services\AvatarService;
+use App\Services\ClientArchiveService;
+use App\Services\ClientAvailabilityService;
+use App\Services\ClientService;
 use App\Services\TranslationService;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -19,16 +23,27 @@ use Inertia\Inertia;
 class ClientController extends Controller
 {
 
+    public function __construct(
+        public readonly ClientAvailabilityService $availabilityService,
+        private readonly ClientService $clientService,
+        private readonly ClientArchiveService $archiveService,
+        private readonly TranslationService $translationService,
+        private AvatarService $avatars
+    )
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $clients = Client::paginate(20);
+        $clients = $this->clientService->index($request); // Использует ClientService
+        $translations = $this->translationService->forClientPage();
+
         return Inertia::render('client/Index', [
-            'clients' => ClientResource::collection($clients)->resolve(),
-            'count' => $clients->total(),
-            'translations'=>TranslationService::forClientPage()
+            'clients' => ClientResource::collection($clients),
+            'translations' => $translations,
         ]);
     }
 
@@ -50,11 +65,9 @@ class ClientController extends Controller
         if (!$request->user()->can('clients.create')) {
             abort(403, 'Недостаточно прав для создания клиента');
         }
-        $data = $request->validated();
-        // Гарантируем наличие ключа 'password' (даже если он пустой)
-        // Если поле не установлено в форме, мутатор не сработает
-        $data['password'] = $data['password'] ?? '';
-        Client::create($data);
+
+        $client = $this->clientService->store($request->validated());
+
         return to_route('clients.index');
     }
 
@@ -67,7 +80,8 @@ class ClientController extends Controller
             return Inertia::render('client/Show', [
                 'client' => $client,
                 'isDeleted' => true,
-                'translations'=>TranslationService::forClientShowPage()
+                'translations'=>TranslationService::forClientShowPage(),
+                'availabilities' => $this->availabilityService->listByClient($client->id),
             ]);
         }
         return Inertia::render('client/Show', ['client' => $client, 'isDeleted' => false,'translations'=>TranslationService::forClientShowPage()]);
@@ -78,8 +92,10 @@ class ClientController extends Controller
      */
     public function edit(Client $client)
     {
+
         return Inertia::render('client/Edit', [
-            'client' => $client,
+            'client' => $client->load('availabilities'),
+            //'availabilities' => $this->availabilityService->listByClient($client->id),
             'translations'=>TranslationService::forClientUpdatePage()
         ]);
     }
@@ -94,9 +110,7 @@ class ClientController extends Controller
             abort(403, 'Недостаточно прав для создания клиента');
         }
 
-        $data = $request->validated();
-
-        $client->update($data);
+        $this->clientService->update($client, $request->validated());
 
         return to_route('clients.index');
     }
@@ -104,44 +118,67 @@ class ClientController extends Controller
     public function avatar(AvatarClientRequest $request, Client $client)
     {
         $request->validated();
-        if (isset($client->avatar)) {
-            $client->update(['avatar' => null]);
+
+        // Загрузка нового файла
+        if ($request->hasFile('avatar')) {
+            $this->avatars->delete($client->avatar); // убрать старый, если был
+
+            $path = $request->file('avatar')->store(AvatarService::DIR, 'public');
+
+            $client->update(['avatar' => $path]);
+
+            return response()->json([
+                                        'success'    => true,
+                                        'avatar_url' => $this->avatars->url($path),
+                                        'message'    => __('toast.has_been_updated'),
+                                        'code'       => 200,
+                                    ]);
         }
+
+        // Без файла — просто снимаем аватар
+        if ($client->avatar) {
+            $this->avatars->delete($client->avatar);
+        }
+        $client->update(['avatar' => null]);
+
+        return back()->with('success', __('toast.has_been_updated'));
     }
 
-    public function archive()
+
+    public function archive(Request $request)
     {
-        $Clients = Client::onlyTrashed()->latest('created_at')->paginate(20);
-        return Inertia::render('client/Archive', [
-            'clients' => $Clients->collect(),
-            'count' => $Clients->total(),
-            'translations'=>TranslationService::forClientPage()
+        $clients = $this->archiveService->archived($request);
+        $translations = $this->translationService->forClientPage(); // Свой набор переводов
+
+        return Inertia::render('client/Archive', [ // Другой компонент или тот же, но с флагом
+            'clients' => ClientResource::collection($clients),
+            'translations' => $translations,
+            'isArchive' => true, // Флаг, если нужно менять кнопки (например, скрыть "Удалить", показать "Восстановить")
         ]);
     }
 
-    public function softDelete(string $id)
+    public function softDelete(Client $client)
     {
-        $resource = Client::findOrFail($id);
-        $resource->delete();
+        $this->clientService->softDelete($client);
         return response()->json(['success' => true, 'message' => __('toast.has_been_deleted'), 'code' => 200]);
     }
 
     public function bulkSoftDelete(Request $request)
     {
-        $ids = $request->input('ids', []);
-        Client::whereIn('id', $ids)->delete();
+        $count = $this->clientService->bulkSoftDelete($request->input('ids', []));
         return response()->json(
-            ['success' => true, 'count' => count($ids), 'message' => __('toast.move_to_the_basket'), 'code' => 200]
+            ['success' => true, 'count' => $count, 'message' => __('toast.move_to_the_basket'), 'code' => 200]
         );
     }
 
-    public function forceDelete(string $id)
+    public function forceDelete(Client $client)
     {
-        $client = Client::withTrashed()->findOrFail($id);
+        $this->clientService->forceDelete($client);
+        /*$client = Client::withTrashed()->findOrFail($id);
         $extension = explode('/', $client->avatar);
         $avatar = end($extension);
         Storage::disk('public')->delete('/avatars/' . $avatar);
-        $client->forceDelete();
+        $client->forceDelete();*/
         return response()->json([
                                     'success' => true,
                                     'message' => 'ID:' . $client->id . ' ' . $client->surname . __('toast.has_been_deleted'),
@@ -151,6 +188,7 @@ class ClientController extends Controller
 
     public function bulkForceDelete(Request $request)
     {
+        $count = $this->clientService->bulkForceDelete($request->input('ids', []));
         $ids = $request->input('ids', []);
 
         $clients = Client::withTrashed()->whereIn('id', $ids)->get();
@@ -204,6 +242,14 @@ class ClientController extends Controller
                                         'message' => $e->getMessage(),
                                     ], 400);
         }
+    }
+
+    public function getAvailabilitiesForClient(Client $client): JsonResponse
+    {
+        return response()->json([
+                                    'success' => true,
+                                    'data' => $this->availabilityService->listByClient($client->id),
+                                ]);
     }
 
 

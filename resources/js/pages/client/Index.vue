@@ -1,38 +1,35 @@
 <script setup lang="ts">
 import Table from '@/components/client/Table.vue';
 import Layout from '@/layouts/AppLayout.vue';
-import { BreadcrumbItem, Client } from '@/types';
 import { Head } from '@inertiajs/vue3';
 import Toast from 'primevue/toast';
-import { PropType, provide, ref } from 'vue';
-import { ClientTranslations } from '@/types/translations';
+import { computed, provide } from 'vue';
+import { ClientsPageProps } from '@/types';
+import { BreadcrumbItem } from '@/types';
 
-const props = defineProps({
-    clients: {
-        type: Object as PropType<Client>,
-        required: true,
-    },
-    count: {
-        type: Number,
-    },
-    translations:{
-        type: Object as PropType<ClientTranslations>,
-        required:true,
-    }
-});
+// --- Данные страницы -------------------------------------------------------
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: props.translations?.title, href: '/clients' }];
-provide('translations',props.translations);
+const props = defineProps<ClientsPageProps>();
 
-const total = ref();
+// --- Хлебные крошки ----------------------------------------------------------
 
-const counter = (num: number) => {
-    total.value = num;
-};
+// computed: если translations когда-нибудь придут обновлённым пропом
+// (например, через only: ['translations']), ссылка не устареет
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    { title: props.translations?.title, href: '/clients' },
+]);
+
+// --- Общие данные для дочерних компонентов -----------------------------------
+
+// Внуки (Table, DeleteConfirmation, Restore и т.д.) берут переводы
+// через inject('translations') — прокидывать пропом через все уровни не нужно
+provide('translations', computed(() => props.translations));
+
 </script>
 
 <template>
     <Head :title="translations?.title" />
+
     <Layout :breadcrumbs="breadcrumbs">
         <Toast
             :pt="{
@@ -41,17 +38,20 @@ const counter = (num: number) => {
                 },
             }"
         />
+
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="card">
+                <!-- restore: false указан явно — при чтении видно,
+                     что восстановление на этой странице недоступно -->
                 <Table
                     :entities="clients"
                     :tools="{
                         create: true,
                         update: true,
                         show: true,
+                        restore: false,
                         remove: true,
                     }"
-                    @count="counter"
                 />
             </div>
         </div>

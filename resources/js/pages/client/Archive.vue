@@ -1,41 +1,34 @@
+<!-- Страница архива клиентов: таблица удалённых клиентов
+     с действиями восстановления и окончательного удаления. -->
 <script setup lang="ts">
 import Table from '@/components/client/Table.vue';
 import Layout from '@/layouts/AppLayout.vue';
-import { BreadcrumbItem, Client } from '@/types';
-import { ClientTranslations } from '@/types/translations';
+import type { BreadcrumbItem } from '@/types';
+import type { ClientsPageProps } from '@/types/pages';
 import { Head } from '@inertiajs/vue3';
 import Toast from 'primevue/toast';
-import { PropType, provide, ref } from 'vue';
+import { computed, provide } from 'vue';
 
-const props=defineProps({
-    clients: {
-        type: Object as PropType<Client>,
-        required: true,
-    },
-    count: {
-        type: Number,
-    },
-    translations: {
-        type: Object as PropType<ClientTranslations>,
-        required: true,
-    },
-});
+const props = defineProps<ClientsPageProps>();
 
-const breadcrumbs: BreadcrumbItem[] = [
+// computed: тот же контракт provide, что на остальных страницах клиентов
+provide(
+    'translations',
+    computed(() => props.translations),
+);
+
+// FIX: крошки были статическим массивом — один раз прочитали props на
+// setup и заморозились. С computed ссылка живёт вместе с пропами
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: props.translations.title, href: '/clients' },
     { title: props.translations.label.archive, href: '' },
-];
-
-const total = ref();
-const counter = (num: number) => {
-    total.value = num;
-};
-provide('translations',props.translations);
-
+]);
 </script>
 
 <template>
-    <Head :title="translations?.label?.archive" />
+    <!-- FIX: было translations?.label?.archive — translations в контракте
+         обязательны, ?. только затемнял типы -->
+    <Head :title="props.translations.label.archive" />
     <Layout :breadcrumbs="breadcrumbs">
         <Toast
             :pt="{
@@ -52,14 +45,7 @@ provide('translations',props.translations);
                         restore: true,
                         remove: true,
                     }"
-                    :routes="{
-                        archive: 'archive',
-                        delete: 'clients.trash',
-                        multiDestroy: 'trash',
-                        restore: 'clients.restore',
-                        multiRestore: 'multiRestore'
-                    }"
-                    @count="counter"
+                    :is-archive="props.isArchive"
                 />
             </div>
         </div>

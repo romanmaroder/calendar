@@ -4,6 +4,7 @@ import { useToast } from 'primevue/usetoast';
 import { computed, inject, PropType, ref } from 'vue';
 import axios from 'axios';
 import { DeleteDialogTranslations } from '@/types/translations';
+import { EntityWithId } from '@/types/entity';
 
 const translations = inject<DeleteDialogTranslations>('translations');
 
@@ -14,20 +15,17 @@ const wait = (time = 2000) => new Promise((resolve) => setTimeout(resolve, time)
 const emit = defineEmits(['deleteItem', 'deleteItems']);
 
 // Общий тип для любой сущности с id? name, surname
-interface Identifiable {
-    id: number | string;
+type DeletableEntity = EntityWithId & {
     name?: string;
     surname?: string;
-    deleted_at?: Date;
-}
+    deleted_at?: string | null;
+};
 
 const props = defineProps({
     entity: {
-        type: [Object, Array] as PropType<Identifiable | Array<Identifiable>>,
+        type: [Object, Array] as PropType<DeletableEntity | DeletableEntity[]>,
         required: true,
-        default: () => {
-            return {};
-        },
+        default: () => ([]),
     },
     text: {
         type: String,
@@ -66,12 +64,12 @@ const count = computed(() => (Array.isArray(props.entity) ? props.entity.length 
 // Проверка на softDelete и forceDelete
 const isDeleted = computed(() => {
     return isMultiple.value
-        ? (props.entity as Identifiable[]).every((item: any) => item.deleted_at === null)
-        : (props.entity as Identifiable).deleted_at === null;
+        ? (props.entity as DeletableEntity[]).every((item: any) => item.deleted_at === null)
+        : (props.entity as DeletableEntity).deleted_at === null;
 });
 
 function handleAction() {
-    const data = isMultiple.value ? { ids: (props.entity as Identifiable[]).map((item: any) => item.id) } : { id: (props.entity as Identifiable).id };
+    const data = isMultiple.value ? { ids: (props.entity as DeletableEntity[]).map((item: any) => item.id) } : { id: (props.entity as DeletableEntity).id };
     axios
         .post(route(props.route, { ...data }), { ...data, _method: 'delete' })
         .then((response) => {
@@ -133,13 +131,14 @@ function handleAction() {
         <ol v-if="Array.isArray(entity)">
             <li v-for="item in entity" :key="item.id" class="text-surface-500 dark:text-surface-400 mb-1 block font-semibold">
                 {{ item.id }} - <span v-if="item.surname">{{ getFullname({ name: item.name, surname: item.surname }) }}</span>
-                {{ item.name }}
+                <span v-else>{{ item.name }}</span>
             </li>
         </ol>
 
         <!-- Одиночный элемент -->
         <div v-else class="text-surface-500 dark:text-surface-400 mb-1 block font-semibold">
-            {{ entity.id }} - <span v-if="entity.surname">{{ getFullname({ name: entity.name, surname: entity.surname }) }}</span> {{ entity.name }}
+            {{ entity.id }} - <span v-if="entity.surname">{{ getFullname({ name: entity.name, surname: entity.surname
+        }) }}</span> <span v-else>{{ entity.name }}</span>
         </div>
 
         <div v-if="isDeleted" class="text-red-500">

@@ -9,5 +9,8 @@ return [
     'info_message'=>'Info message',
     'error_message'=>'Error',
     'insufficient_rights_to_create_a_user'=>'Insufficient rights to create a user',
-    'failed_to_load_users'=>'Failed to load users'
+    'failed_to_load_users'=>'Failed to load users',
+
+    'categories_removed'=>'Categories removed',
+    'category_removed'=>'Category removed',
 ];
